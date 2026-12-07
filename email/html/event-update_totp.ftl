@@ -13,7 +13,7 @@
     <td style="padding:32px 32px 28px;font-family:Arial,Helvetica,sans-serif;">
 
       <p style="margin:0 0 12px;font-size:22px;font-weight:700;color:#1A1A1A;">Bonjour ${user.firstName!''},</p>
-      <p style="margin:0 0 24px;font-size:14px;color:#555555;line-height:1.6;">L'authentification à deux facteurs (2FA) a été activée avec succès sur votre compte Pilotis Capital. Votre compte bénéficie désormais d'une protection renforcée.</p>
+      <p style="margin:0 0 24px;font-size:14px;color:#555555;line-height:1.6;">L'authentification à deux facteurs (2FA) a été activée avec succès sur votre compte Pilotis. Votre compte bénéficie désormais d'une protection renforcée.</p>
 
       <!-- Info table -->
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F5F0;border-radius:8px;margin:0 0 20px;overflow:hidden;">
@@ -52,7 +52,7 @@
       <p style="margin:0 0 24px;font-size:12px;color:#9CA3AF;text-align:center;font-style:italic;font-family:Arial,sans-serif;">Vous n'êtes pas à l'origine de cette activation ?<br/>Contactez immédiatement votre administrateur.</p>
 
       <p style="margin:0 0 4px;font-size:13px;color:#555555;font-family:Arial,sans-serif;">Cordialement,</p>
-      <p style="margin:0;font-size:13px;font-weight:700;color:#1A1A1A;font-family:Arial,sans-serif;">L'équipe Pilotis Capital</p>
+      <p style="margin:0;font-size:13px;font-weight:700;color:#1A1A1A;font-family:Arial,sans-serif;">L'équipe Pilotis</p>
     </td>
   </tr>
 

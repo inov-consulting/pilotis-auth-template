@@ -1,225 +1,166 @@
 # Pilotis — Keycloak UI theme
 
-Custom Keycloak theme for **Pilotis** (login, account and email screens). It
-reproduces the "Pilotis Authentification" reference design — a full-bleed
-two-column layout (white form column + an indigo brand column with a mini
-product preview on wide screens) — and covers every authentication state a
-user can land on, not just the happy path.
+Custom Keycloak theme for **Pilotis** (login, account and email screens). The
+login theme reproduces the `pilotis-authentification.html` reference mock-up —
+a white form column next to a navy brand column with a carousel of Pilotis
+screens — and covers every authentication state of the mock-up, wired to
+Keycloak's real flows.
 
 > Historical note: this theme started life under other names (`esigmap`,
-> `WENZE`, a Sénégal public-procurement portal). Traces of that history used to
-> leak into the UI (placeholder domains, orange branding, dead message keys).
-> The `login/` theme has been consolidated and re-branded for Pilotis; see
-> [Known limitations](#known-limitations--follow-ups) for what's still pending
-> in `account/`.
+> `WENZE`, a Sénégal public-procurement portal). The `login/` theme has been
+> rebuilt for Pilotis; see [Known limitations](#known-limitations--follow-ups)
+> for what's still pending in `account/`.
 
 ## Repository layout
 
 ```
 .
 ├── META-INF/keycloak-themes.json   # Declares the "pilotis" theme (login, account, email)
-├── login/                          # Login theme (the one covered in depth below)
+├── login/                          # Login theme (covered below)
 ├── account/                        # Account console theme (legacy, needs a follow-up pass)
 ├── email/                          # Transactional email templates (FreeMarker + text)
 └── .gitlab-ci.yml                  # rsync + docker cp deploy to the qualification VPS
 ```
 
-Each of `login/`, `account/`, `email/` is a standard Keycloak theme type:
-
 ```
 login/
-├── theme.properties        # parent=base, styles/scripts to load on every page
-├── template.ftl            # ⭐ single shared layout (see "Design system" below)
-├── login.ftl, login-otp.ftl, login-reset-password.ftl, …   # one file per screen
-├── messages/                # messages_fr.properties (primary), _en, _ar
-├── components/
-│   ├── atoms/                # small building blocks (mostly legacy/unused, see below)
-│   └── molecules/            # locale-provider.ftl (language switcher), identity-provider.ftl
+├── theme.properties          # parent=base, pilotis.css + pilotis.js, Pilotis settings
+├── template.ftl              # shared layout (AuthShell + AuthShowcase of the mock-up)
+├── components/pilotis.ftl    # FreeMarker component kit (heading, fields, OTP, state cards, icons…)
+├── *.ftl                     # one file per Keycloak screen
+├── messages/                 # messages_fr / _en / _ar
 └── resources/
-    ├── css/                 # esigmap.css (compiled Tailwind bundle, see caveat below), reset-flow.css
-    ├── js/                  # esigmap.js (bundled vendor JS), password-toggle.js, reset-flow.js, jquery, alpine
-    └── images/              # logo, favicons, TOTP app icons
+    ├── css/pilotis.css       # styles of the mock-up, as plain CSS
+    ├── js/pilotis.js         # behaviours of the mock-up
+    ├── fonts/                # Geist, Saira (extracted from the mock-up)
+    └── images/               # pilotis-logo.svg, showcase/*.webp, favicons
 ```
 
 ## The login theme, screen by screen
 
-Every screen shares one layout (`login/template.ftl`): a full-bleed grid, a
-white form column (logo, centered form, copyright line) on the left, and — on
-screens ≥1024px — an indigo/violet brand column with two decorative blurred
-blobs and a mini "Pilotis" product preview card (sidebar nav + stat tiles).
-On narrow screens the brand column is replaced by a compact gradient banner
-above the form. There used to be **three** different, duplicated layouts in
-this theme (`template.ftl`, `template_login.ftl`, `reset-flow-layout.ftl`,
-plus a completely different Tailwind-based one for secondary pages) — they
-are now merged into this single one.
+The source of truth is the interactive mock-up `pilotis-authentification.html`
+(a Next.js + Tailwind v4 export). Every screen and state it contains is mapped
+onto the Keycloak template that actually serves it:
 
-| Screen | File | Notes |
+| Mock-up route | Keycloak template | How the state is reached |
 |---|---|---|
-| Connexion | `login.ftl` | Username/email + password, remember-me, forgot-password link, invite-only notice when self-registration is off. |
-| Compte désactivé / verrouillé | `login.ftl` | Detected from Keycloak's own `accountDisabledMessage` / `accountTemporarilyDisabledMessage`; swaps the form for a dedicated full-panel state instead of a generic error banner. |
-| Vérification en deux étapes (OTP) | `login-otp.ftl` | 6 separate digit boxes wired to a single hidden `otp` field, paste support, backspace navigation. Copy is TOTP-specific ("open your authenticator app") rather than claiming an email/SMS code was sent, since Keycloak's TOTP flow doesn't send or resend anything. |
-| Mot de passe oublié | `login-reset-password.ftl` | Email form, pre-fills the last attempted username on validation error. |
-| E-mail envoyé / confirmations diverses | `info.ftl` | Keycloak reuses this single template for very different notices (reset email sent, email already verified, generic info…) — the content adapts its icon/title/CTA based on the actual message instead of always claiming "check your mailbox". |
-| Nouveau mot de passe | `login-update-password.ftl` | Used both for self-service reset and for the first sign-in after an admin invitation. |
-| Activation de compte / invitation | `login-update-profile.ftl` | Shown right after an invited user opens their link. Displays an identity card (avatar initials, name, email) built from the real `user` data before the editable fields — Keycloak doesn't combine "update profile" and "set password" into a single request, so the password step still happens on the next screen (`login-update-password.ftl`). |
-| Lien expiré | `login-page-expired.ftl` **(new)** | Previously missing — Keycloak was silently falling back to the parent theme's default page for every expired reset/invitation link. |
-| Erreur générique / lien invalide ou déjà utilisé | `error.ftl` | Keycloak funnels "invalid token", "already used" and other one-off errors through this page; it now gets the same icon/title/CTA treatment as the rest of the theme instead of a bare, unstyled alert. |
-| Vérification d'adresse e-mail | `login-verify-email.ftl` | |
-| Configuration TOTP | `login-config-totp.ftl` | **Fixed a real bug**: the 6 digit boxes were never wired to the hidden `totp` field, so submitting TOTP setup always failed. |
-| Confirmation de liaison IdP | `login-idp-link-confirm.ftl` | |
-| Consentement OAuth | `login-oauth-grant.ftl` | |
-| Kerberos non configuré | `bypass_kerberos.ftl` | |
-| Inscription / CGU | `register.ftl`, `terms.ftl` | Only reachable if the realm has self-registration enabled; re-skinned from a leftover orange "supplier registration" look to the Pilotis brand. |
+| `connexion` | `login.ftl` | Login form: client-side validation, server error under the password field, email kept on error. |
+| `connexion?etat=desactive` | `login.ftl` / `error.ftl` | `accountDisabledMessage` (Keycloak 26 renders it through `error.ftl`). |
+| `erreur?etat=verrouille` | `login.ftl` / `error.ftl` | Brute-force protection (`accountTemporarilyDisabledMessage`…). |
+| `connexion?etat=reinitialise` | `login.ftl` | Success banner when Keycloak returns `accountPasswordUpdatedMessage`. |
+| `verification` | `login-otp.ftl` | TOTP second factor (several OTP devices supported). |
+| `cle-de-securite` | `webauthn-authenticate.ftl` (new) | "Utiliser une clé de sécurité" on the OTP screen posts the real WebAuthn execution. Only shown when the user owns a key. |
+| `cle-de-securite?etat=echec` | `webauthn-error.ftl` (new) | WebAuthn failure; "Réessayer avec ma clé" retries the same execution. |
+| `configuration-totp` | `login-config-totp.ftl` | Real QR code and secret from Keycloak, copy button with toast. |
+| `invitation` | `info.ftl` → `login-update-password.ftl` | Admin "execute actions" email (`UPDATE_PASSWORD`, `CONFIGURE_TOTP`). The confirmation page remembers the invitation flow (sessionStorage) so the password step shows the "Activez votre accès" variant. |
+| `invitation?etat=expire` / `utilise` / `revoque` | `error.ftl` | Keycloak returns the same message for an expired and a reused link; `pilotis.js` reads the action token in the URL (`typ`, `exp`) to pick the right card. "Revoked" = the pending user was disabled or deleted. |
+| `information?type=lien-demande` | `error.ftl` | Only when `invitationRenewalUrl` is configured (see below). |
+| `mot-de-passe-oublie` | `login-reset-password.ftl` | |
+| `information?type=email-envoye` | `login.ftl` / `info.ftl` | Keycloak returns to the login page with `emailSentMessage`. |
+| `nouveau-mot-de-passe` | `login-update-password.ftl` | Reset variant (default). Password hint rules + confirmation checked client-side; other sessions are logged out. |
+| `nouveau-mot-de-passe?etat=expire` | `error.ftl` | Expired or already used reset link. |
+| `information?type=mot-de-passe-mis-a-jour` | `info.ftl` | `accountPasswordUpdatedMessage` / `accountUpdatedMessage`. |
+| `deconnexion` | `logout-confirm.ftl` (new) | Keycloak logout confirmation. |
+| `deconnexion?etat=termine` | `info.ftl` | `successLogout`. |
+| `page-expiree` | `login-page-expired.ftl` | |
+| `erreur` | `error.ftl` | Generic error; Keycloak's own message is shown as a detail line. |
+| `/sgp` ("Connexion réussie") | — | The Pilotis application itself: Keycloak redirects there after login. |
 
-Keycloak doesn't natively distinguish *why* an invitation/reset link is
-unusable (expired vs. already used vs. revoked all funnel through
-`login-page-expired.ftl` or the generic `error.ftl`, using whatever message
-Keycloak itself provides) — so those specific sub-states from the reference
-design aren't separately routable pages here without custom backend logic
-(a token/event listener). The pages that **do** exist are styled to match.
+Screens Keycloak needs but the mock-up doesn't show (`select-authenticator`,
+`login-update-profile`, `login-verify-email`, `register`, `terms`,
+`login-oauth-grant`, `login-idp-link-confirm`, `bypass_kerberos`) reuse the same
+components. Any other parent-theme page (e.g. `webauthn-register`) is rendered
+inside the same layout with a generic styling fallback (`.pl-generic`).
 
-### Design system (`login/template.ftl`)
+### Design system
 
-All the CSS lives in one `<style>` block inside `template.ftl`:
-- **Colors** are defined as CSS custom properties using `oklch()` (matching
-  the reference design 1:1 — e.g. `--brand: oklch(0.4 0.17 275)`), not hex.
-  This requires a browser with `oklch()` support (Chrome 111+, Safari 15.4+,
-  Firefox 113+ — i.e. anything from 2023 onward); there is no hex fallback.
-- **Typography** is "Inter Tight", loaded from Google Fonts
-  (`fonts.googleapis.com`) with a `system-ui` fallback. **This means the
-  login page needs outbound internet access to render the intended font** —
-  in a fully air-gapped deployment it will silently fall back to the
-  system font instead of failing, but if pixel-exact typography matters
-  there, self-host the font files and swap the `<link>` tags in
-  `template.ftl` for a local `@font-face`.
-- **Component classes** (`pl-*`, chosen to avoid clashing with Keycloak's own
-  `kc-*`/`pf-*` classes): `.pl-h1` / `.pl-sub` / `.pl-desc` for typography,
-  `.pl-field` / `.pl-label` / `.pl-input` / `.pl-input-wrap` for form fields,
-  `.pl-btn` / `.pl-btn-outline` for buttons, `.pl-notice` for inline banners,
-  `.pl-state` / `.pl-state-icon` / `.pl-state-actions` for full-panel states
-  (disabled account, expired link…), `.pl-identity-card` for the invitation
-  screen's user summary. Every page composes its content from these classes
-  instead of hand-rolling inline styles per page.
+- `template.ftl` — form column, navy `#122d60` brand column with the 4-screen
+  carousel on ≥ 1024 px, navy banner on smaller screens. It keeps Keycloak 26's
+  session scripts (import map, `authChecker.js`).
+- `components/pilotis.ftl` — macros mirroring the mock-up components:
+  `heading`, `backLink`, `stateCard`, `note`, `field`, `password`, `otp`,
+  `submit`, `alert`, `notice`, `icon` (lucide paths copied verbatim).
+- `resources/css/pilotis.css` — the mock-up's Tailwind values as plain CSS
+  (oklch colors converted to exact hex). No build step is needed.
+- `resources/js/pilotis.js` — password visibility, OTP input, form validation
+  and double-submit protection, carousel, toasts, clipboard, WebAuthn ceremony,
+  variant selection for action links.
+- Fonts, logo and carousel screenshots were extracted from the mock-up and are
+  self-hosted: the login pages make no third-party requests.
 
-**Why not Tailwind for new markup?** `esigmap.css` is a pre-compiled,
-tree-shaken Tailwind bundle checked into the repo — there is no build step in
-CI (see `.gitlab-ci.yml`) to regenerate it. Any Tailwind utility class that
-isn't already present in that compiled file (including arbitrary-value
-classes like `hover:text-[#0c1b33]`) silently renders with **no effect**.
-That's why every login screen uses the `pl-*` classes / inline styles instead
-of Tailwind classes — it removes the dependency on a build step that doesn't
-exist yet. If you introduce a real Tailwind build pipeline later, this
-constraint goes away.
+The legacy bundles (`esigmap.css/js`, Flowbite `script.js`, jQuery, Alpine,
+`password-toggle.js`, `reset-flow.*`) are no longer loaded by the login theme.
+
+### Theme settings (`login/theme.properties`)
+
+| Key | Purpose |
+|---|---|
+| `appUrl` | Pilotis application URL, used when Keycloak has no client to return to ("Se reconnecter", "Rester connecté", "Aller à la connexion"). |
+| `invitationRenewalUrl` | Backend endpoint behind "Demander un nouveau lien". **It doesn't exist yet**: while the key is empty, the button is hidden. Expected contract: `POST {"token": "<expired action token>"}` → 2xx, then notify the realm admin. |
+
+### Realm configuration expected by the design
+
+- **Required actions order**: in *Authentication → Required actions*, put
+  *Update Password* above *Configure OTP*, so an invited user sets a password
+  before the second factor. Keycloak's default order is the opposite.
+- **Invitations**: send *execute actions* emails with `UPDATE_PASSWORD` and
+  `CONFIGURE_TOTP` and a 72 h lifespan (the copy says links last 72 hours).
+- **Security key**: in the browser flow, set *WebAuthn Authenticator* to
+  `ALTERNATIVE` next to *OTP Form* in the conditional 2FA sub-flow.
+- **Lockout**: enable brute-force detection for the "Accès temporairement bloqué" screen.
 
 ### Internationalization
 
-`login/messages/` ships `fr` (primary/default), `en` and `ar` properties
-files, and the language switcher (`components/molecules/locale-provider.ftl`)
-is wired up. That said, most of the copy on each screen is **hardcoded in
-French directly in the `.ftl` files**, matching how this theme was already
-written before this pass — only the handful of strings already wrapped in
-`${msg(...)}` (buttons, field labels, a few titles) actually change with the
-locale. Fully internationalizing every screen would mean rewriting each page
-to source every string from `messages_*.properties`; that's a deliberate,
-larger follow-up rather than something folded silently into this pass.
+The copy is French, taken word for word from the mock-up and hardcoded in the
+templates, as before. Messages coming from Keycloak (errors, required actions)
+stay localized.
 
 ## Local preview
 
-The fastest way to see changes without touching a shared environment is to
-mount this repo into a throwaway Keycloak container.
+Mount this repo into a throwaway Keycloak container.
 
 **PowerShell (recommended on Windows):**
 
 ```powershell
 docker run --rm -p 8080:8080 `
-  -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin `
+  -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin `
   -v "${PWD}:/opt/keycloak/themes/pilotis" `
-  quay.io/keycloak/keycloak:latest start-dev
+  quay.io/keycloak/keycloak:26.6.2 start-dev --spi-theme--cache-themes=false --spi-theme--cache-templates=false
 ```
 
-**macOS / Linux / WSL:**
+**Git Bash on Windows:** prefix the command with `MSYS_NO_PATHCONV=1`,
+otherwise the container path `/opt/keycloak/themes/pilotis` is rewritten and
+Keycloak silently falls back to its default theme.
 
-```bash
-docker run --rm -p 8080:8080 \
-  -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin \
-  -v "$(pwd):/opt/keycloak/themes/pilotis" \
-  quay.io/keycloak/keycloak:latest start-dev
-```
-
-**Git Bash on Windows:** the command above looks identical but usually
-**silently fails** there. Git Bash's MSYS layer rewrites any argument that
-looks like a Unix path before handing it to a native `.exe` like
-`docker.exe` — so the container-side path `/opt/keycloak/themes/pilotis`
-gets mangled into something like `C:\Program Files\Git\opt\keycloak\...`,
-the bind mount lands nowhere Keycloak looks, and it silently falls back to
-its own bundled default theme. No error is printed; the login page just
-never picks up this theme. Either run the PowerShell version above instead,
-or keep using Git Bash but disable the path rewriting for that one command:
-
-```bash
-MSYS_NO_PATHCONV=1 docker run --rm -p 8080:8080 \
-  -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin \
-  -v "$(pwd):/opt/keycloak/themes/pilotis" \
-  quay.io/keycloak/keycloak:latest start-dev
-```
-
-You can sanity-check the mount actually landed where expected with
-`docker inspect <container> --format '{{json .Mounts}}'` — `Destination`
-should read exactly `/opt/keycloak/themes/pilotis`.
-
-Then, in the admin console (`http://localhost:8080`): **Realm settings →
-Themes**, set Login theme (and Account / Email theme if needed) to `pilotis`,
-save, and open the realm's login page in a private window. Keycloak caches
-compiled templates — restart the container (or disable theme caching in
-`start-dev`, which is the default) after editing `.ftl` files.
-
-To exercise the different states described above without a full mail server:
-- **Disabled account**: disable a test user from the admin console, then try
-  to log in as them.
-- **OTP**: enable "Configure OTP" as a required action for a test user.
-- **Forgot password / reset**: enable "Forgot password" on the realm; a
-  console/dev mail server (e.g. MailHog, or Keycloak's `start-dev` which logs
-  emails) lets you grab the reset link without a real SMTP setup.
-- **Invitation**: create a user from the admin console with "Update Password"
-  + "Update Profile" required actions and no password set, then use "Send
-  email" or "Impersonate"/copy the generated action link.
-- **Expired / already used link**: same as above, but wait for the link's
-  configured lifespan to elapse, or open it twice.
+Then in the admin console (`http://localhost:8080`): **Realm settings → Themes**,
+set the Login theme to `pilotis`. To see every state:
+- **Disabled / locked account**: disable a test user, or enable brute-force
+  detection and fail the password a few times.
+- **OTP / security key**: add *Configure OTP* (and *WebAuthn Register*) as
+  required actions for a test user; enable WebAuthn as described above.
+- **Forgot password / invitation**: configure SMTP to a dev mail catcher
+  (e.g. MailHog) and use "Mot de passe oublié" or *Credentials → Send email*.
+- **Expired / used / revoked invitation**: send a link with a 1 s lifespan,
+  open a link twice, or disable the user before opening it.
 
 ## Deployment
 
 `.gitlab-ci.yml` deploys on every push to `main`: it `rsync`s the repository
 to `$THEME_PATH` on the qualification VPS, then `docker cp`s it into the
-running Keycloak container's `themes/` directory. `$THEME_PATH` currently
-points at a folder named `wenze_keycloak_ui` — that's a leftover from the
-theme's previous name; it does **not** need to match the `name` declared in
-`META-INF/keycloak-themes.json` (`pilotis`) for Keycloak's folder-based theme
-provider, but keeping infrastructure paths and theme names aligned is good
-hygiene. Rename it during a planned maintenance window (it means clearing the
-target directory and re-running the pipeline), not silently.
+running Keycloak container's `themes/` directory. `$THEME_PATH` still points
+at a folder named `wenze_keycloak_ui` (a leftover from the theme's previous
+name). It doesn't have to match the theme name, but renaming it during a
+planned maintenance window keeps things tidy.
 
 ## Known limitations / follow-ups
 
 - **`account/` theme**: still uses the old `esigmap.css`/`esigmap.js` bundle
-  and hasn't been re-skinned to match the new login screens. It is now at
-  least *declared* in `META-INF/keycloak-themes.json` (it was missing from
-  the `types` list before, so it could never be selected from the admin
-  console) but its actual pages still need the same design pass `login/` just
-  got.
-- **`resources/js/reset-flow.js` and `resources/css/reset-flow.css`**: mostly
-  superseded by the inline `<script>`/`<style>` blocks in the individual
-  `.ftl` files (which is where the real, working logic lives). They're kept
-  because `theme.properties` still loads them and nothing has verified they
-  are fully safe to delete; they no longer drive any visible behaviour.
-- **`esigmap.js`**: a large pre-bundled vendor script of unclear origin,
-  loaded on every page. It wasn't touched — treat it as a black box until
-  someone confirms what actually depends on it.
-- **Right-column copy**: "Le pilotage réglementaire, sans zone d'ombre." and
-  the CEMAC/COSUMAF description come straight from the reference design.
-  Swap them in `template.ftl` (`.pl-right-copy`) if the product's real
-  positioning differs.
-- **Google Fonts dependency**: see the font note under
-  [Design system](#design-system-logintemplateftl) above.
-- **i18n coverage**: see [Internationalization](#internationalization) above.
-#   p i l o t i s - a u t h - t e m p l a c e  
- 
+  and hasn't been re-skinned.
+- **Unused legacy assets**: `resources/js/{script,esigmap,password-toggle,reset-flow,jquery.min,alpine.min}.js`,
+  `resources/css/{esigmap,boxicons.min,reset-flow}.css`, `images/reporting/logo-pilotis.svg`
+  and `components/atoms|molecules` are no longer referenced by the login theme.
+  They can be deleted once nothing else depends on them.
+- **Invitation role badge**: the mock-up shows the invited user's role
+  ("Manager · Conformité"). Keycloak doesn't expose it to the password
+  template; it needs a custom user attribute or SPI.
+- **Invitation renewal endpoint**: see `invitationRenewalUrl` above.

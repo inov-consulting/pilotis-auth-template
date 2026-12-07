@@ -1,96 +1,71 @@
 <#import "template.ftl" as layout>
-<@layout.registrationLayout; section>
-    <#if section = "title">
-        ${msg("loginTotpOneTime")}
+<#import "components/pilotis.ftl" as pl>
+<#--
+  Écran « Saisissez votre code » (maquette : /authentification/verification).
+  Second facteur TOTP de Keycloak (OTPFormAuthenticator).
 
-    <#elseif section = "form">
+  « Utiliser une clé de sécurité » bascule réellement vers l'authentificateur
+  WebAuthn du flux (POST authenticationExecution), et n'est proposé que si
+  l'utilisateur a enregistré une clé. Si d'autres méthodes existent (codes de
+  récupération…), le lien générique « Essayer une autre méthode » prend le relais.
+-->
+<@layout.registrationLayout displayMessage=false showAnotherWayIfPresent=false; section>
+<#if section = "title">
+  Vérification
+<#elseif section = "form">
+  <#assign keyExecId = "">
+  <#if auth?? && auth.authenticationSelections??>
+    <#list auth.authenticationSelections as s>
+      <#if s.displayName == "webauthn-display-name" || s.displayName == "webauthn-passwordless-display-name">
+        <#assign keyExecId = s.authExecId>
+      </#if>
+    </#list>
+  </#if>
+  <#assign otpError = "">
+  <#if messagesPerField.existsError('totp')><#assign otpError = kcSanitize(messagesPerField.get('totp'))?no_esc></#if>
 
-      <style>
-        .pl-otp-group { display:flex;gap:8px; }
-        .pl-otp-input {
-          width:48px;height:48px;box-sizing:border-box;border-radius:8px;border:1px solid var(--border);
-          background:#fff;text-align:center;font:inherit;font-size:16px;color:inherit;
-        }
-        .pl-otp-input.filled { border-color:var(--brand); }
-      </style>
+  <div class="pl-stack">
+    <div>
+      <@pl.backLink href=url.loginRestartFlowUrl/>
+      <@pl.heading title="Saisissez votre code" subtitle="Ouvrez votre application d'authentification et entrez le code à 6 chiffres affiché pour Pilotis."/>
+    </div>
 
-      <div style="display:flex;flex-direction:column;gap:20px;">
-        <div>
-          <a href="${url.loginUrl}" class="pl-link-quiet" style="margin-bottom:24px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            ${msg("backToLogin")}
-          </a>
-          <div style="text-align:center;">
-            <h1 class="pl-h1">${msg("loginTotpOneTime")}</h1>
-            <p class="pl-sub">${msg("loginTotpStep3")}</p>
+    <@pl.notice tone="muted" iconName="smartphone">Le code change toutes les 30 secondes environ.</@pl.notice>
+    <@pl.globalMessage skipErrors=otpError?has_content/>
+
+    <form id="kc-otp-login-form" class="pl-stack" action="${url.loginAction}" method="post" data-pl-form>
+      <#if otpLogin?? && otpLogin.userOtpCredentials?size gt 1>
+        <fieldset class="pl-field" style="border:0;margin:0;padding:0">
+          <legend class="pl-label" style="margin-bottom:.375rem">Appareil</legend>
+          <div class="pl-choices">
+            <#list otpLogin.userOtpCredentials as cred>
+              <label class="pl-choice">
+                <input type="radio" name="selectedCredentialId" value="${cred.id}" <#if cred.id == otpLogin.selectedCredentialId>checked</#if>>
+                <span class="pl-choice-icon"><@pl.icon "smartphone"/></span>
+                <span class="pl-choice-title">${cred.userLabel!"Application d'authentification"}</span>
+              </label>
+            </#list>
           </div>
-        </div>
+        </fieldset>
+      </#if>
 
-        <form id="kc-totp-login-form" action="${url.loginAction}" method="post">
-          <input id="otp-hidden" name="otp" type="hidden" />
+      <@pl.otp id="otp" name="otp" error=otpError autofocus=true/>
 
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <span class="pl-label">Code de vérification</span>
-            <div class="pl-otp-group" role="group" aria-label="Code de vérification à 6 chiffres">
-              <input class="pl-otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Chiffre 1" autocomplete="one-time-code" autofocus />
-              <input class="pl-otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Chiffre 2" />
-              <input class="pl-otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Chiffre 3" />
-              <input class="pl-otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Chiffre 4" />
-              <input class="pl-otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Chiffre 5" />
-              <input class="pl-otp-input" type="text" inputmode="numeric" maxlength="1" aria-label="Chiffre 6" />
-            </div>
-          </div>
+      <@pl.submit label="Vérifier" name="login" id="kc-login"/>
+    </form>
 
-          <#if messagesPerField.existsError('totp')>
-            <p class="pl-error-text" style="margin-top:10px;" aria-live="polite">${kcSanitize(messagesPerField.get('totp'))?no_esc}</p>
-          </#if>
-
-          <button type="submit" name="login" id="kc-login" class="pl-btn"
-                  style="margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;width:100%;border:0;border-radius:12px;background:#4338ca;color:#fff;font:inherit;font-size:0.9rem;font-weight:500;cursor:pointer;transition:background 0.15s;"
-                  onmouseover="this.style.background='#372aa8'" onmouseout="this.style.background='#4338ca'">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            ${msg("doLogIn")}
-          </button>
-        </form>
+    <#if keyExecId?has_content>
+      <div class="pl-divider">
+        <@pl.executionLink execId=keyExecId formId="pl-use-key" label="Utiliser une clé de sécurité" iconName="key-round"/>
       </div>
-
-      <script>
-        (function() {
-          var inputs = Array.prototype.slice.call(document.querySelectorAll('.pl-otp-input'));
-          var hidden = document.getElementById('otp-hidden');
-
-          function syncHidden() {
-            if (hidden) hidden.value = inputs.map(function(i){ return i.value; }).join('');
-          }
-
-          inputs.forEach(function(inp, idx) {
-            inp.addEventListener('input', function() {
-              var val = inp.value.replace(/\D/g, '');
-              inp.value = val ? val[0] : '';
-              inp.classList.toggle('filled', inp.value.length > 0);
-              syncHidden();
-              if (inp.value && idx < inputs.length - 1) inputs[idx + 1].focus();
-            });
-            inp.addEventListener('keydown', function(e) {
-              if (e.key === 'Backspace' && !inp.value && idx > 0) {
-                inputs[idx - 1].focus();
-                inputs[idx - 1].value = '';
-                inputs[idx - 1].classList.remove('filled');
-                syncHidden();
-              }
-            });
-            inp.addEventListener('paste', function(e) {
-              e.preventDefault();
-              var data = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0, 6);
-              data.split('').forEach(function(ch, i) {
-                if (inputs[i]) { inputs[i].value = ch; inputs[i].classList.add('filled'); }
-              });
-              syncHidden();
-              var next = inputs[Math.min(data.length, inputs.length - 1)];
-              if (next) next.focus();
-            });
-          });
-        })();
-      </script>
+    <#elseif auth?? && auth.showTryAnotherWayLink()>
+      <form id="kc-select-try-another-way-form" action="${url.loginAction}" method="post" class="pl-divider">
+        <input type="hidden" name="tryAnotherWay" value="on"/>
+        <button type="submit" class="pl-link"><@pl.icon "key-round" "pl-i-sm"/>Essayer une autre méthode</button>
+      </form>
     </#if>
+
+    <@pl.note>Application indisponible ou téléphone perdu ? Contactez votre administrateur, il pourra réinitialiser votre second facteur.</@pl.note>
+  </div>
+</#if>
 </@layout.registrationLayout>

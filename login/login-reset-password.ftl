@@ -1,62 +1,47 @@
 <#import "template.ftl" as layout>
-<@layout.registrationLayout; section>
-    <#if section = "title">
-        ${msg("forgotPasswordTitle")}
+<#import "components/pilotis.ftl" as pl>
+<#--
+  Écran « Mot de passe oublié ? » (maquette : /authentification/mot-de-passe-oublie).
+  Après envoi, Keycloak revient sur login.ftl avec le message emailSentMessage,
+  rendu comme l'écran « Vérifiez votre boîte mail » de la maquette.
+-->
+<@layout.registrationLayout displayMessage=false; section>
+<#if section = "title">
+  Mot de passe oublié
+<#elseif section = "form">
+  <#assign emailError = "">
+  <#if messagesPerField.existsError('username')>
+    <#assign emailError = kcSanitize(messagesPerField.get('username'))?no_esc>
+  <#elseif messagesPerField.existsError('email')>
+    <#assign emailError = kcSanitize(messagesPerField.get('email'))?no_esc>
+  </#if>
+  <#assign emailOnly = realm.loginWithEmailAllowed && realm.registrationEmailAsUsername>
 
-    <#elseif section = "form">
+  <script>Pilotis.flow.clear();</script>
 
-      <div style="display:flex;flex-direction:column;gap:20px;">
-        <div>
-          <a href="${url.loginUrl}" class="pl-link-quiet" style="margin-bottom:24px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            ${msg("backToLogin")}
-          </a>
-          <div style="text-align:center;">
-            <h1 class="pl-h1">${msg("forgotPasswordTitle")}</h1>
-            <p class="pl-sub">${msg("forgotPasswordInstruction")}</p>
-          </div>
-        </div>
+  <div class="pl-stack">
+    <div>
+      <@pl.backLink href=url.loginUrl/>
+      <@pl.heading title="Mot de passe oublié ?" subtitle="Indiquez votre email professionnel, nous vous envoyons un lien pour en choisir un nouveau."/>
+    </div>
 
-        <#if message?has_content && (message.type == "error")>
-          <div class="pl-notice danger">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            ${kcSanitize(message.summary)?no_esc}
-          </div>
-        </#if>
+    <@pl.globalMessage skipErrors=emailError?has_content/>
 
-        <form id="kc-reset-password-form" action="${url.loginAction}" method="post">
-          <div class="pl-field">
-            <label for="username" class="pl-label">E-mail</label>
-            <div class="pl-input-wrap">
-              <svg class="pl-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
-              </svg>
-              <input
-                type="email"
-                id="username"
-                name="username"
-                value="<#if auth?? && auth.attemptedUsername?? >${auth.attemptedUsername}</#if>"
-                placeholder="${msg("emailPlaceholder")}"
-                class="pl-input has-icon-left"<#if messagesPerField.existsError('email')> data-error="true"</#if>
-                autofocus
-                autocomplete="email"
-                autocapitalize="none"
-                autocorrect="off"
-                required
-              />
-            </div>
-            <#if messagesPerField.existsError('email')>
-              <p class="pl-error-text" aria-live="polite">${kcSanitize(messagesPerField.get('email'))?no_esc}</p>
-            </#if>
-          </div>
+    <form id="kc-reset-password-form" class="pl-stack" action="${url.loginAction}" method="post" data-pl-form>
+      <#if realm.loginWithEmailAllowed>
+        <@pl.field id="username" name="username" label="E-mail" type=emailOnly?then("email", "text")
+            value=(auth.attemptedUsername)!'' iconName="mail" placeholder="prenom.nom@structure.cm"
+            autocomplete=emailOnly?then("email", "username") autofocus=true error=emailError
+            validate=emailOnly?then("required email", "required")
+            messages={"required": "Saisissez votre adresse e-mail.", "email": "Saisissez une adresse e-mail valide (prenom.nom@structure.cm)."}/>
+      <#else>
+        <@pl.field id="username" name="username" label="Nom d'utilisateur" value=(auth.attemptedUsername)!''
+            autocomplete="username" autofocus=true error=emailError
+            validate="required" messages={"required": "Saisissez votre nom d'utilisateur."}/>
+      </#if>
 
-          <button type="submit" class="pl-btn"
-                  style="margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;width:100%;border:0;border-radius:12px;background:#4338ca;color:#fff;font:inherit;font-size:0.9rem;font-weight:500;cursor:pointer;transition:background 0.15s;"
-                  onmouseover="this.style.background='#372aa8'" onmouseout="this.style.background='#4338ca'">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            ${msg("sendButton")}
-          </button>
-        </form>
-      </div>
-    </#if>
+      <@pl.submit label="Envoyer le lien" iconName="send-horizontal"/>
+    </form>
+  </div>
+</#if>
 </@layout.registrationLayout>

@@ -1,82 +1,59 @@
 <#import "template.ftl" as layout>
-<@layout.registrationLayout displayInfo=true; section>
-  <#if section = "title">
-    ${msg("loginTotpTitle")}
+<#import "components/pilotis.ftl" as pl>
+<#--
+  Écran « Configurez votre second facteur » (maquette : /authentification/configuration-totp).
+  Action requise CONFIGURE_TOTP de Keycloak : le QR code et la clé sont ceux
+  générés par le serveur (totp.totpSecretQrCode / totp.totpSecretEncoded).
+-->
+<@layout.registrationLayout displayMessage=false; section>
+<#if section = "title">
+  Activation de la double authentification
+<#elseif section = "form">
+  <#assign digits = 6>
+  <#if totp.policy?? && totp.policy.digits??><#assign digits = totp.policy.digits></#if>
+  <#assign totpError = "">
+  <#if messagesPerField.existsError('totp')><#assign totpError = kcSanitize(messagesPerField.get('totp'))?no_esc></#if>
+  <#assign labelError = "">
+  <#if messagesPerField.existsError('userLabel')><#assign labelError = kcSanitize(messagesPerField.get('userLabel'))?no_esc></#if>
 
-  <#elseif section = "form">
+  <div class="pl-stack">
+    <@pl.heading title="Configurez votre second facteur" subtitle="Pour protéger votre compte, un code à usage unique est demandé à chaque connexion."/>
+    <@pl.globalMessage skipErrors=(totpError?has_content || labelError?has_content) ignore=[msg("configureTotpMessage")]/>
 
-    <h1 class="pl-h1" style="margin-bottom:16px;">${msg("loginTotpTitle")}</h1>
+    <form id="kc-totp-settings-form" class="pl-stack" action="${url.loginAction}" method="post" data-pl-form>
+      <ol class="pl-steps">
+        <li class="pl-step pl-step-qr">
+          <p class="pl-step-title"><span>1. </span>Installez une application d'authentification sur votre téléphone, puis scannez ce code.</p>
+          <div class="pl-qr">
+            <img id="kc-totp-secret-qr-code" src="data:image/png;base64, ${totp.totpSecretQrCode}" alt="QR code à scanner avec votre application d'authentification" width="160" height="160">
+          </div>
+        </li>
+        <li class="pl-step">
+          <p class="pl-step-title"><span>2. </span>Vous ne pouvez pas scanner ? Saisissez cette clé à la main.</p>
+          <div class="pl-secret">
+            <code id="kc-totp-secret-key">${totp.totpSecretEncoded}</code>
+            <button type="button" class="pl-btn pl-btn-outline pl-btn-sm" data-pl-copy="${totp.totpSecretEncoded}"><@pl.icon "copy"/>Copier</button>
+          </div>
+        </li>
+        <li class="pl-step">
+          <p class="pl-step-title"><span>3. </span>Saisissez le code à ${digits} chiffres affiché pour confirmer.</p>
+          <@pl.otp id="totp" name="totp" length=digits label="" error=totpError/>
+        </li>
+      </ol>
 
-    <ol style="padding-left:18px;font-size:13px;color:var(--ink);line-height:1.7;margin-bottom:8px;">
-      <li>
-        <p style="margin-bottom:10px;">${msg("loginTotpStep1")}</p>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
-          <a target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=fr&gl=US" style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px;text-decoration:none;color:var(--ink);font-size:12px;">
-            <img src="${url.resourcesPath}/images/google_auth.png" width="28" height="28" style="border-radius:6px;" alt="" />
-            Google Authenticator
-          </a>
-          <a target="_blank" rel="noopener" href="https://authy.com/download/" style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px;text-decoration:none;color:var(--ink);font-size:12px;">
-            <img src="${url.resourcesPath}/images/authy.png" width="28" height="28" style="border-radius:6px;" alt="" />
-            Microsoft Authenticator
-          </a>
-          <a target="_blank" rel="noopener" href="https://freeotp.github.io/" style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px;text-decoration:none;color:var(--ink);font-size:12px;">
-            <img src="${url.resourcesPath}/images/free_otp.png" width="28" height="28" style="border-radius:6px;" alt="" />
-            Free OTP
-          </a>
-        </div>
-      </li>
-      <li style="margin-bottom:10px;">
-        <p>
-          ${msg("loginTotpStep2")}<br/>
-          <img id="kc-totp-secret-qr-code" src="data:image/png;base64, ${totp.totpSecretQrCode}" alt="QR code de configuration OTP" style="margin:10px 0;" /><br />
-          <span style="font-family:ui-monospace,monospace;font-size:12px;background:var(--surface-soft);padding:4px 8px;border-radius:6px;">${totp.totpSecretEncoded}</span>
-        </p>
-      </li>
-      <li><p>${msg("loginTotpStep3")}</p></li>
-    </ol>
+      <#if labelError?has_content>
+        <@pl.field id="userLabel" name="userLabel" label="Nom de l'appareil" value=(totp.userLabel)!'' placeholder="Téléphone professionnel"
+            error=labelError validate="required" messages={"required": "Donnez un nom à cet appareil."}/>
+      </#if>
 
-    <form action="${url.loginAction}" id="kc-totp-settings-form" method="post">
-        <#if messagesPerField.existsError('totp')>
-          <p class="pl-error-text" aria-live="polite">${kcSanitize(messagesPerField.get('totp'))?no_esc}</p>
-        </#if>
-      <input type="hidden" id="totp" name="totp" autocomplete="off" />
-      <input type="hidden" id="totpSecret" name="totpSecret" value="${totp.totpSecret}" />
+      <input type="hidden" id="totpSecret" name="totpSecret" value="${totp.totpSecret}"/>
+      <#if mode??><input type="hidden" id="mode" name="mode" value="${mode}"/></#if>
 
-      <div style="display:flex;justify-content:center;gap:8px;margin:8px 0 20px;">
-        <input class="pl-otp-input" style="width:40px;height:48px;box-sizing:border-box;border-radius:8px;border:1px solid var(--border);text-align:center;font-size:18px;font-family:inherit;" type="text" inputmode="numeric" id="first" maxlength="1" />
-        <input class="pl-otp-input" style="width:40px;height:48px;box-sizing:border-box;border-radius:8px;border:1px solid var(--border);text-align:center;font-size:18px;font-family:inherit;" type="text" inputmode="numeric" id="second" maxlength="1" />
-        <input class="pl-otp-input" style="width:40px;height:48px;box-sizing:border-box;border-radius:8px;border:1px solid var(--border);text-align:center;font-size:18px;font-family:inherit;" type="text" inputmode="numeric" id="third" maxlength="1" />
-        <input class="pl-otp-input" style="width:40px;height:48px;box-sizing:border-box;border-radius:8px;border:1px solid var(--border);text-align:center;font-size:18px;font-family:inherit;" type="text" inputmode="numeric" id="fourth" maxlength="1" />
-        <input class="pl-otp-input" style="width:40px;height:48px;box-sizing:border-box;border-radius:8px;border:1px solid var(--border);text-align:center;font-size:18px;font-family:inherit;" type="text" inputmode="numeric" id="fifth" maxlength="1" />
-        <input class="pl-otp-input" style="width:40px;height:48px;box-sizing:border-box;border-radius:8px;border:1px solid var(--border);text-align:center;font-size:18px;font-family:inherit;" type="text" inputmode="numeric" id="sixth" maxlength="1" />
-      </div>
-
-      <button type="submit" class="pl-btn"
-              style="display:flex;align-items:center;justify-content:center;gap:8px;height:44px;width:100%;border:0;border-radius:12px;background:#4338ca;color:#fff;font:inherit;font-size:0.9rem;font-weight:500;cursor:pointer;transition:background 0.15s;"
-              onmouseover="this.style.background='#372aa8'" onmouseout="this.style.background='#4338ca'">${msg("doSubmit")}</button>
+      <@pl.submit label="Terminer l'activation" id="saveTOTPBtn"/>
+      <#if isAppInitiatedAction??>
+        <@pl.submit label="Annuler" variant="outline" name="cancel-aia" value="true" extraClass="" formnovalidate=true id="cancelTOTPBtn"/>
+      </#if>
     </form>
-
-    <script>
-      (function () {
-        var ids = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
-        var inputs = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
-        var hidden = document.getElementById('totp');
-        function sync() { if (hidden) hidden.value = inputs.map(function (i) { return i.value; }).join(''); }
-        inputs.forEach(function (inp, idx) {
-          inp.addEventListener('input', function () {
-            inp.value = inp.value.replace(/\D/g, '').slice(0, 1);
-            sync();
-            if (inp.value && idx < inputs.length - 1) inputs[idx + 1].focus();
-          });
-          inp.addEventListener('keydown', function (e) {
-            if (e.key === 'Backspace' && !inp.value && idx > 0) {
-              inputs[idx - 1].focus();
-              inputs[idx - 1].value = '';
-              sync();
-            }
-          });
-        });
-      })();
-    </script>
-  </#if>
+  </div>
+</#if>
 </@layout.registrationLayout>

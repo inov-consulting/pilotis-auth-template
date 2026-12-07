@@ -6,7 +6,7 @@
     <td style="padding:32px 28px 28px;font-family:Arial,Helvetica,sans-serif;">
 
       <p style="margin:0 0 12px;font-size:22px;font-weight:700;color:#111827;">Bonjour ${user.firstName!''},</p>
-      <p style="margin:0 0 24px;font-size:14px;color:#555555;line-height:1.6;">Pour finaliser votre inscription sur Pilotis Capital, nous devons vérifier que cette adresse email vous appartient.</p>
+      <p style="margin:0 0 24px;font-size:14px;color:#555555;line-height:1.6;">Pour finaliser votre inscription sur Pilotis, nous devons vérifier que cette adresse email vous appartient.</p>
 
       <!-- Verification code box -->
       <#if code??>
@@ -38,10 +38,10 @@
         </tr>
       </table>
 
-      <p style="margin:0 0 24px;font-size:12px;color:#9ca3af;text-align:center;font-style:italic;font-family:Arial,sans-serif;">Vous n'avez pas créé de compte sur Pilotis Capital ?<br/>Ignorez cet email. Aucune action n'est requise.</p>
+      <p style="margin:0 0 24px;font-size:12px;color:#9ca3af;text-align:center;font-style:italic;font-family:Arial,sans-serif;">Vous n'avez pas créé de compte sur Pilotis ?<br/>Ignorez cet email. Aucune action n'est requise.</p>
 
       <p style="margin:0 0 4px;font-size:13px;color:#555555;font-family:Arial,sans-serif;">Cordialement,</p>
-      <p style="margin:0;font-size:13px;font-weight:700;color:#1a1a1a;font-family:Arial,sans-serif;">L'équipe Pilotis Capital</p>
+      <p style="margin:0;font-size:13px;font-weight:700;color:#1a1a1a;font-family:Arial,sans-serif;">L'équipe Pilotis</p>
     </td>
   </tr>
 
