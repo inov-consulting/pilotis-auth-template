@@ -115,6 +115,22 @@ The copy is French, taken word for word from the mock-up and hardcoded in the
 templates, as before. Messages coming from Keycloak (errors, required actions)
 stay localized.
 
+## The email theme
+
+Transactional emails (`email/html/*.ftl`) use the login theme's palette: navy
+`#122d60` for the brand stripe and footer, `#464dbb` for action buttons,
+`#101622` / `#5e636f` for text, `#dbdee6` borders, and the same success,
+warning and critical colors. The header shows the official logo with "SGP";
+the product name is "Pilotis SGP" everywhere.
+
+Settings in `email/theme.properties`:
+
+| Key | Purpose |
+|---|---|
+| `logoUrl` | Stable public URL of the logo PNG. By default the logo is served by Keycloak at a versioned URL, which changes on each Keycloak upgrade (older emails would lose their logo). |
+| `privacyUrl` | Privacy policy link in the footer (hidden when empty). |
+| `fontsCssUrl` | Stylesheet loading Geist and Saira, served with CORS (e.g. Google Fonts). Keycloak serves theme resources without CORS, so fonts can't be self-hosted for email. When empty, emails use Arial; Gmail and Outlook use Arial in any case. |
+
 ## Local preview
 
 Mount this repo into a throwaway Keycloak container.
