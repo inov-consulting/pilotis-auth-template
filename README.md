@@ -28,7 +28,7 @@ login/
 ├── template.ftl              # shared layout (AuthShell + AuthShowcase of the mock-up)
 ├── components/pilotis.ftl    # FreeMarker component kit (heading, fields, OTP, state cards, icons…)
 ├── *.ftl                     # one file per Keycloak screen
-├── messages/                 # messages_fr / _en / _ar
+├── messages/                 # messages_fr / _en
 └── resources/
     ├── css/pilotis.css       # styles of the mock-up, as plain CSS
     ├── js/pilotis.js         # behaviours of the mock-up
@@ -117,9 +117,20 @@ The legacy bundles (`esigmap.css/js`, Flowbite `script.js`, jQuery, Alpine,
 
 ### Internationalization
 
-The copy is French, taken word for word from the mock-up and hardcoded in the
-templates, as before. Messages coming from Keycloak (errors, required actions)
-stay localized.
+Every text of the login theme comes from `login/messages/messages_{fr,en}.properties`
+(keys prefixed `pl`), so the page follows the language Keycloak picks (browser
+language, `ui_locales`, or the language switcher) together with Keycloak's own
+messages. French is the reference copy from the mock-up; English is a translation.
+The themes only offer French and English (`locales=fr,en` in each
+`theme.properties`). Texts needed by `pilotis.js` (validation, toasts, accessibility
+labels) are rendered into a hidden `#pl-i18n` element by `template.ftl`.
+
+Keycloak formats messages with Java `MessageFormat`: write an apostrophe as `''`
+in the properties files, and use `{0}`, `{1}`… for parameters.
+
+The HTML emails (`email/html`) work the same way: their texts are in
+`email/messages/messages_{fr,en}.properties` (keys prefixed `pl`) and follow the
+recipient's language, including dates.
 
 ## The email theme
 

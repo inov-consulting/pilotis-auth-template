@@ -9,7 +9,7 @@
 -->
 <@layout.registrationLayout displayMessage=false showAnotherWayIfPresent=false; section>
 <#if section = "title">
-  Clé de sécurité
+  ${msg("plSecurityKey")}
 <#elseif section = "form">
   <#assign otpExecId = "">
   <#if auth?? && auth.authenticationSelections??>
@@ -23,32 +23,32 @@
   <div class="pl-stack">
     <div>
       <#if otpExecId?has_content>
-        <@pl.executionLink execId=otpExecId formId="pl-back-code" label="Retour au code" cls="pl-back" iconName="chevron-left"/>
+        <@pl.executionLink execId=otpExecId formId="pl-back-code" label=msg("plBackToCode") cls="pl-back" iconName="chevron-left"/>
       <#else>
         <@pl.backLink href=url.loginRestartFlowUrl/>
       </#if>
-      <@pl.heading title="Utilisez votre clé de sécurité" subtitle="Branchez votre clé ou approchez-la de votre appareil, puis touchez-la quand elle clignote."/>
+      <@pl.heading title=msg("plKeyTitle") subtitle=msg("plKeySubtitle")/>
     </div>
 
     <div class="pl-key-panel" aria-live="polite">
       <span class="pl-key-badge"><span data-pl-key-icon><@pl.icon "usb" "pl-i-lg"/></span></span>
-      <p class="pl-key-title" data-pl-key-state="idle">Aucune clé détectée pour l'instant</p>
-      <p class="pl-key-title" data-pl-key-state="waiting" hidden>En attente de votre clé…</p>
-      <p class="pl-key-text" data-pl-key-state="idle">Votre navigateur vous demandera de confirmer.</p>
-      <p class="pl-key-text" data-pl-key-state="waiting" hidden>Suivez les instructions de votre navigateur.</p>
+      <p class="pl-key-title" data-pl-key-state="idle">${msg("plKeyNone")}</p>
+      <p class="pl-key-title" data-pl-key-state="waiting" hidden>${msg("plKeyWaiting")}</p>
+      <p class="pl-key-text" data-pl-key-state="idle">${msg("plKeyBrowserConfirm")}</p>
+      <p class="pl-key-text" data-pl-key-state="waiting" hidden>${msg("plKeyFollowBrowser")}</p>
     </div>
 
     <#if message?has_content && message.type == "error">
-      <div data-pl-key-alert><@pl.alert title="Clé non reconnue" text=kcSanitize(message.summary)?no_esc/></div>
+      <div data-pl-key-alert><@pl.alert title=msg("plKeyNotRecognized") text=kcSanitize(message.summary)?no_esc/></div>
     </#if>
 
     <button type="button" id="authenticateWebAuthnButton" class="pl-btn pl-btn-primary" data-pl-webauthn-start autofocus>
-      <@pl.icon "key-round"/>Utiliser ma clé de sécurité
+      <@pl.icon "key-round"/>${msg("plUseMyKey")}
     </button>
 
     <#if otpExecId?has_content>
       <div class="pl-center-text">
-        <@pl.executionLink execId=otpExecId formId="pl-use-code" label="Saisir un code à la place"/>
+        <@pl.executionLink execId=otpExecId formId="pl-use-code" label=msg("plEnterCodeInstead")/>
       </div>
     </#if>
   </div>

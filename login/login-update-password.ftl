@@ -15,7 +15,7 @@
 -->
 <@layout.registrationLayout displayMessage=false; section>
 <#if section = "title">
-  Nouveau mot de passe
+  ${msg("plNewPassword")}
 <#elseif section = "form">
   <#assign pwError = "">
   <#if messagesPerField.existsError('password')><#assign pwError = kcSanitize(messagesPerField.get('password'))?no_esc></#if>
@@ -29,11 +29,11 @@
   </#list>
 
   <div class="pl-stack" data-pl-password>
-    <div data-variant="reinitialisation" data-title="Nouveau mot de passe">
-      <@pl.heading title="Choisissez un nouveau mot de passe" subtitle="Il remplacera immédiatement l'ancien pour tous vos accès Pilotis."/>
+    <div data-variant="reinitialisation" data-title="${msg("plNewPassword")}">
+      <@pl.heading title=msg("plResetTitle") subtitle=msg("plResetSubtitle")/>
     </div>
-    <div data-variant="invitation" data-title="Invitation" hidden>
-      <@pl.heading title="Activez votre accès" subtitle="Votre administrateur vous a invité·e sur Pilotis. Définissez un mot de passe pour finaliser votre compte."/>
+    <div data-variant="invitation" data-title="${msg("plInvitation")}" hidden>
+      <@pl.heading title=msg("plActivateTitle") subtitle=msg("plActivateSubtitle")/>
     </div>
 
     <#if who?has_content>
@@ -54,30 +54,30 @@
       <input type="hidden" name="logout-sessions" value="on"/>
 
       <div class="pl-fields">
-        <#assign newLabel><span data-only="reinitialisation">Nouveau mot de passe</span><span data-only="invitation" hidden>Mot de passe</span></#assign>
+        <#assign newLabel><span data-only="reinitialisation">${msg("plNewPassword")}</span><span data-only="invitation" hidden>${msg("plPassword")}</span></#assign>
         <@pl.password id="password-new" name="password-new" label=newLabel autocomplete="new-password" autofocus=true
-            error=pwError hint="8 caractères minimum, au moins une majuscule et un chiffre."
-            validate="required policy" messages={"required": "Choisissez un mot de passe."}/>
-        <@pl.password id="password-confirm" name="password-confirm" label="Confirmer le mot de passe" autocomplete="new-password"
+            error=pwError hint=msg("plPasswordHint")
+            validate="required policy" messages={"required": msg("plChoosePasswordRequired")}/>
+        <@pl.password id="password-confirm" name="password-confirm" label=msg("plConfirmPassword") autocomplete="new-password"
             error=confirmError validate="required match:password-new"
-            messages={"required": "Confirmez votre mot de passe.", "match": "Les mots de passe ne correspondent pas."}/>
+            messages={"required": msg("plConfirmRequired"), "match": msg("plPasswordMismatch")}/>
       </div>
 
       <button type="submit" class="pl-btn pl-btn-primary pl-btn-submit" data-pl-submit id="kc-submit">
         <@pl.icon "loader-circle" "pl-i pl-spinner"/>
         <span class="pl-btn-ico" data-only="reinitialisation"><@pl.icon "key-round"/></span>
         <span class="pl-btn-ico" data-only="invitation" hidden><@pl.icon "shield-check"/></span>
-        <span data-only="reinitialisation">Réinitialiser le mot de passe</span>
-        <span data-only="invitation" hidden>Activer mon compte</span>
+        <span data-only="reinitialisation">${msg("plResetPassword")}</span>
+        <span data-only="invitation" hidden>${msg("plActivateAccount")}</span>
       </button>
 
       <#if isAppInitiatedAction??>
-        <@pl.submit label="Annuler" variant="outline" name="cancel-aia" value="true" extraClass="" formnovalidate=true/>
+        <@pl.submit label=msg("plCancel") variant="outline" name="cancel-aia" value="true" extraClass="" formnovalidate=true/>
       </#if>
     </form>
 
     <div data-only="invitation" hidden>
-      <@pl.note>En activant votre compte, vous confirmez être bien la personne invitée par votre administrateur.</@pl.note>
+      <@pl.note>${msg("plActivateNote")}</@pl.note>
     </div>
   </div>
   <script>Pilotis.resolvePasswordVariant();</script>

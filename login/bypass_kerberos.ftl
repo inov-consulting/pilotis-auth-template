@@ -3,13 +3,13 @@
 <#-- Kerberos non configuré (hors maquette). -->
 <@layout.registrationLayout displayMessage=false; section>
 <#if section = "title">
-  Kerberos non configuré
+  ${msg("plKerberosTitle")}
 <#elseif section = "form">
-  <@pl.stateCard icon="info" title="Kerberos n'est pas configuré" description=msg("bypassKerberosDetail")>
+  <@pl.stateCard icon="info" title=msg("plKerberosHeading") description=msg("bypassKerberosDetail")>
     <form class="pl-actions" action="${url.loginAction}" method="post" data-pl-form>
-      <@pl.submit label="Continuer" name="continue" id="kc-login" extraClass=""/>
+      <@pl.submit label=msg("plContinue") name="continue" id="kc-login" extraClass=""/>
       <#if client?? && client.baseUrl?has_content>
-        <@pl.linkButton href=client.baseUrl label="Retour à l'application" variant="outline"/>
+        <@pl.linkButton href=client.baseUrl label=msg("plBackToApp") variant="outline"/>
       </#if>
     </form>
   </@pl.stateCard>

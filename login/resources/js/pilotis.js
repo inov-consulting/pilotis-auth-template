@@ -26,6 +26,14 @@
     alert: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'
   };
   var APP_NAME = 'Pilotis Asset Management';
+
+  /* ── Textes traduits fournis par la page (#pl-i18n, rendu par template.ftl) ── */
+  P.t = function (name, fallback) {
+    var box = document.getElementById('pl-i18n');
+    var attr = 'data-' + name.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); });
+    var v = box && box.getAttribute(attr);
+    return v || fallback;
+  };
   function svg(inner, cls) {
     return '<svg class="' + (cls || 'pl-i') + '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>';
   }
@@ -143,9 +151,9 @@
     each(root, '[data-pl-copy]', function (btn) {
       btn.addEventListener('click', function () {
         copyText(btn.getAttribute('data-pl-copy').replace(/\s+/g, '')).then(function () {
-          P.toast('success', 'Clé copiée');
+          P.toast('success', P.t('keyCopied', 'Clé copiée'));
         }, function () {
-          P.toast('error', 'Copie impossible', 'Sélectionnez la clé et copiez-la à la main.');
+          P.toast('error', P.t('copyFailed', 'Copie impossible'), P.t('copyFailedHelp', 'Sélectionnez la clé et copiez-la à la main.'));
         });
       });
     });
@@ -159,7 +167,7 @@
       btn.addEventListener('click', function () {
         var show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        btn.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        btn.setAttribute('aria-label', show ? P.t('hidePassword', 'Masquer le mot de passe') : P.t('showPassword', 'Afficher le mot de passe'));
         btn.setAttribute('aria-pressed', show ? 'true' : 'false');
         btn.innerHTML = svg(show ? ICONS.eyeOff : ICONS.eye, 'pl-i');
       });
@@ -210,13 +218,15 @@
 
   /* ── Validation des formulaires ──────────────────────────────────────── */
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var DEFAULT_MSG = {
+  // Messages par défaut lus à la demande : #pl-i18n est en bas de page, après le chargement de ce script.
+  var FALLBACK_MSG = {
     required: 'Ce champ est obligatoire.',
     email: 'Saisissez une adresse e-mail valide.',
-    otp: 'Saisissez les 6 chiffres du code.',
+    otp: 'Saisissez les {n} chiffres du code.',
     policy: '8 caractères minimum, au moins une majuscule et un chiffre.',
     match: 'Les mots de passe ne correspondent pas.'
   };
+  function defaultMsg(k) { return P.t(k, FALLBACK_MSG[k]); }
 
   function fieldMessage(input) {
     var id = input.getAttribute('aria-describedby');
@@ -248,16 +258,16 @@
       var r = rules[i];
       if (!r) continue;
       var custom = input.getAttribute('data-msg-' + r.split(':')[0]);
-      if (r === 'required' && !trimmed) return custom || DEFAULT_MSG.required;
-      if (r === 'email' && trimmed && !EMAIL_RE.test(trimmed)) return custom || DEFAULT_MSG.email;
+      if (r === 'required' && !trimmed) return custom || defaultMsg('required');
+      if (r === 'email' && trimmed && !EMAIL_RE.test(trimmed)) return custom || defaultMsg('email');
       if (r === 'otp') {
         var n = parseInt(input.getAttribute('maxlength'), 10) || 6;
-        if (!new RegExp('^\\d{' + n + '}$').test(v)) return custom || DEFAULT_MSG.otp.replace('6', String(n));
+        if (!new RegExp('^\\d{' + n + '}$').test(v)) return custom || defaultMsg('otp').replace('{n}', String(n));
       }
-      if (r === 'policy' && v && (v.length < 8 || !/[A-Z]/.test(v) || !/\d/.test(v))) return custom || DEFAULT_MSG.policy;
+      if (r === 'policy' && v && (v.length < 8 || !/[A-Z]/.test(v) || !/\d/.test(v))) return custom || defaultMsg('policy');
       if (r.indexOf('match:') === 0) {
         var other = document.getElementById(r.slice(6));
-        if (other && v && v !== other.value) return custom || DEFAULT_MSG.match;
+        if (other && v && v !== other.value) return custom || defaultMsg('match');
       }
     }
     return '';

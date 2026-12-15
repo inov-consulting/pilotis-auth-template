@@ -63,7 +63,7 @@
 </#macro>
 
 <#-- ── AuthBackLink (lien simple) ── -->
-<#macro backLink href label="Retour à la connexion">
+<#macro backLink href label=msg("plBackToLogin")>
   <a href="${href}" class="pl-back"><@icon "chevron-left" "pl-i-sm"/>${label}</a>
 </#macro>
 
@@ -144,21 +144,21 @@
              <#list messages as rule, text>data-msg-${rule}="${text}" </#list>
              <#if validate?contains("required")>aria-required="true"</#if>
              <#if autofocus>autofocus</#if> />
-      <button type="button" class="pl-toggle" data-pl-toggle="${id}" aria-controls="${id}" aria-pressed="false" aria-label="Afficher le mot de passe"><@icon "eye"/></button>
+      <button type="button" class="pl-toggle" data-pl-toggle="${id}" aria-controls="${id}" aria-pressed="false" aria-label="${msg("plShowPassword")}"><@icon "eye"/></button>
     </div>
     <@fieldMessage id=id error=error hint=hint/>
   </div>
 </#macro>
 
 <#-- ── InputOTP : une vraie <input> (collage, remplissage SMS/gestionnaire) sous 6 cases visuelles ── -->
-<#macro otp id name length=6 label="Code à usage unique" error="" autofocus=false>
+<#macro otp id name length=6 label=msg("plOtpLabel") error="" autofocus=false>
   <div class="pl-otp-field">
     <#if label?has_content><label for="${id}" class="pl-label">${label}</label></#if>
     <div class="pl-otp" data-pl-otp>
       <input id="${id}" name="${name}" class="pl-otp-input" type="text" inputmode="numeric" pattern="[0-9]*"
              maxlength="${length}" autocomplete="one-time-code" spellcheck="false"
-             aria-label="Code à ${length} chiffres" aria-invalid="${error?has_content?c}" aria-describedby="${id}-msg"
-             aria-required="true" data-pl-validate="otp" data-msg-otp="Saisissez les ${length} chiffres du code."
+             aria-label="${msg("plOtpAria", length?c)}" aria-invalid="${error?has_content?c}" aria-describedby="${id}-msg"
+             aria-required="true" data-pl-validate="otp" data-msg-otp="${msg("plOtpRequired", length?c)}"
              <#if autofocus>autofocus</#if> />
       <div class="pl-otp-slots" aria-hidden="true"><#list 1..length as i><div class="pl-otp-slot" data-active="false"></div></#list></div>
     </div>

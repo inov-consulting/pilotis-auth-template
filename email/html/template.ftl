@@ -1,8 +1,8 @@
-<#macro htmlEmailLayout accentColor="#122d60" category="GÉNÉRAL">
-<#-- Les e-mails sont rédigés en français : dates et nombres formatés en français (« 10 décembre 2026 »). -->
-<#setting locale="fr_FR">
+<#macro htmlEmailLayout accentColor="#122d60" category=msg("plCatGeneral")>
+<#-- Dates et nombres formatés dans la langue du destinataire (« 10 décembre 2026 » / « December 10, 2026 »). -->
+<#if locale??><#setting locale=locale?string></#if>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="${(locale?string)!'fr'}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -61,10 +61,10 @@
         <tr>
           <td style="background-color:#122d60;padding:22px 32px;text-align:center;">
             <p style="margin:0 0 3px;color:#ffffff;font-size:13px;font-weight:600;font-family:Saira,Arial,Helvetica,sans-serif;">Pilotis SGP</p>
-            <p style="margin:0;color:rgba(255,255,255,0.55);font-size:11px;font-family:Geist,Arial,Helvetica,sans-serif;">Plateforme en ligne de conformité réglementaire.</p>
+            <p style="margin:0;color:rgba(255,255,255,0.55);font-size:11px;font-family:Geist,Arial,Helvetica,sans-serif;">${msg("plFooterTagline")}</p>
             <#if (properties.privacyUrl)?has_content>
             <p style="margin:12px 0 0;font-size:11px;font-family:Geist,Arial,Helvetica,sans-serif;">
-              <a href="${properties.privacyUrl}" style="color:rgba(255,255,255,0.55);text-decoration:underline;">Politique de confidentialité</a>
+              <a href="${properties.privacyUrl}" style="color:rgba(255,255,255,0.55);text-decoration:underline;">${msg("plPrivacy")}</a>
             </p>
             </#if>
           </td>

@@ -7,12 +7,12 @@
 -->
 <@layout.registrationLayout displayMessage=false; section>
 <#if section = "title">
-  Créer un compte
+  ${msg("plCreateAccount")}
 <#elseif section = "form">
   <div class="pl-stack">
     <div>
       <@pl.backLink href=url.loginUrl/>
-      <@pl.heading title="Créez votre compte" subtitle="Renseignez vos informations pour accéder à Pilotis."/>
+      <@pl.heading title=msg("plRegisterTitle") subtitle=msg("plRegisterSubtitle")/>
     </div>
     <@pl.globalMessage skipErrors=true/>
 
@@ -43,9 +43,9 @@
         <#if needPassword>
           <#assign pwError = ""><#if messagesPerField.existsError('password')><#assign pwError = kcSanitize(messagesPerField.get('password'))?no_esc></#if>
           <#assign cfError = ""><#if messagesPerField.existsError('password-confirm')><#assign cfError = kcSanitize(messagesPerField.get('password-confirm'))?no_esc></#if>
-          <@pl.password id="password" name="password" label="Mot de passe" autocomplete="new-password" error=pwError
-              hint="8 caractères minimum, au moins une majuscule et un chiffre." validate="required policy"/>
-          <@pl.password id="password-confirm" name="password-confirm" label="Confirmer le mot de passe" autocomplete="new-password"
+          <@pl.password id="password" name="password" label=msg("plPassword") autocomplete="new-password" error=pwError
+              hint=msg("plPasswordHint") validate="required policy"/>
+          <@pl.password id="password-confirm" name="password-confirm" label=msg("plConfirmPassword") autocomplete="new-password"
               error=cfError validate="required match:password"/>
         </#if>
       </div>
@@ -54,7 +54,7 @@
         <div class="g-recaptcha" data-size="compact" data-sitekey="${recaptchaSiteKey}" data-action="${recaptchaAction!''}"></div>
       </#if>
 
-      <@pl.submit label="Créer mon compte" iconName="shield-check"/>
+      <@pl.submit label=msg("plCreateMyAccount") iconName="shield-check"/>
     </form>
   </div>
 </#if>

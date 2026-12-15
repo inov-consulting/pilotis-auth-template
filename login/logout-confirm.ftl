@@ -8,7 +8,7 @@
 -->
 <@layout.registrationLayout displayMessage=false; section>
 <#if section = "title">
-  Déconnexion
+  ${msg("plSignOutTitle")}
 <#elseif section = "form">
   <#assign stayHref = "">
   <#if client?? && client.baseUrl?has_content>
@@ -17,13 +17,13 @@
     <#assign stayHref = properties.appUrl>
   </#if>
 
-  <@pl.stateCard icon="log-out" title="Voulez-vous vous déconnecter ?"
-      description="Vous serez déconnecté de toutes les applications Pilotis ouvertes avec ce compte.">
+  <@pl.stateCard icon="log-out" title=msg("plLogoutTitle")
+      description=msg("plLogoutDesc")>
     <form class="pl-actions" action="${url.logoutConfirmAction}" method="post" data-pl-form>
       <input type="hidden" name="session_code" value="${logoutConfirm.code}"/>
-      <@pl.submit label="Se déconnecter" name="confirmLogout" value="doYes" id="kc-logout" extraClass=""/>
+      <@pl.submit label=msg("plSignOut") name="confirmLogout" value="doYes" id="kc-logout" extraClass=""/>
       <#if !logoutConfirm.skipLink && stayHref?has_content>
-        <@pl.linkButton href=stayHref label="Rester connecté" variant="outline"/>
+        <@pl.linkButton href=stayHref label=msg("plStaySignedIn") variant="outline"/>
       </#if>
     </form>
   </@pl.stateCard>

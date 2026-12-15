@@ -1,10 +1,10 @@
 <#import "template.ftl" as layout>
-<@layout.htmlEmailLayout accentColor="#cc272e" category="SÉCURITÉ DU COMPTE">
+<@layout.htmlEmailLayout accentColor="#cc272e" category=msg("plCatSecurity")>
 
   <!-- Success banner -->
   <tr>
     <td style="background-color:#e6f3ed;border-left:3px solid #00884b;padding:12px 24px;">
-      <p style="margin:0;font-size:13px;color:#00884b;font-weight:600;font-family:Geist,Arial,Helvetica,sans-serif;">✓&nbsp; Mot de passe modifié avec succès</p>
+      <p style="margin:0;font-size:13px;color:#00884b;font-weight:600;font-family:Geist,Arial,Helvetica,sans-serif;">✓&nbsp; ${msg("plPasswordChanged")}</p>
     </td>
   </tr>
 
@@ -12,8 +12,8 @@
   <tr>
     <td style="padding:32px 32px 28px;font-family:Geist,Arial,Helvetica,sans-serif;">
 
-      <p style="margin:0 0 12px;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:#0f172a;font-family:Saira,Arial,Helvetica,sans-serif;">Bonjour ${user.firstName!''},</p>
-      <p style="margin:0 0 24px;font-size:14px;color:#465062;line-height:1.6;">Votre mot de passe Pilotis SGP a été modifié avec succès. Cette modification a été effectuée depuis votre espace paramètres.</p>
+      <p style="margin:0 0 12px;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:#0f172a;font-family:Saira,Arial,Helvetica,sans-serif;">${msg("plHello", user.firstName!'')}</p>
+      <p style="margin:0 0 24px;font-size:14px;color:#465062;line-height:1.6;">${msg("plPasswordChangedIntro")}</p>
 
       <!-- Info table -->
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1f5f9;border-radius:14px;margin:0 0 20px;overflow:hidden;">
@@ -21,8 +21,8 @@
           <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td style="font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">Date</td>
-                <td align="right" style="font-size:13px;font-weight:700;color:#0f172a;font-family:Geist,Arial,Helvetica,sans-serif;">${event.date!''}</td>
+                <td style="font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">${msg("plDate")}</td>
+                <td align="right" style="font-size:13px;font-weight:700;color:#0f172a;font-family:Geist,Arial,Helvetica,sans-serif;"><#if event.date??>${event.date?datetime?string[msg("plDateTimePattern")]}</#if></td>
               </tr>
             </table>
           </td>
@@ -31,7 +31,7 @@
           <td style="padding:12px 16px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td style="font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">Adresse IP</td>
+                <td style="font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">${msg("plIpAddress")}</td>
                 <td align="right" style="font-size:13px;font-weight:700;color:#0f172a;font-family:Geist,Arial,Helvetica,sans-serif;">${event.ipAddress!''}</td>
               </tr>
             </table>
@@ -43,13 +43,13 @@
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;">
         <tr>
           <td style="background-color:#fae9ea;border-left:3px solid #cc272e;border-radius:0 6px 6px 0;padding:12px 16px;">
-            <p style="margin:0;font-size:13px;color:#cc272e;line-height:1.5;font-family:Geist,Arial,Helvetica,sans-serif;">Vous n'êtes pas à l'origine de cette modification ? Votre compte est peut-être compromis. <strong>Agissez immédiatement.</strong></p>
+            <p style="margin:0;font-size:13px;color:#cc272e;line-height:1.5;font-family:Geist,Arial,Helvetica,sans-serif;">${msg("plPasswordChangedWarn")} <strong>${msg("plActNow")}</strong></p>
           </td>
         </tr>
       </table>
 
-      <p style="margin:0 0 4px;font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">Cordialement,</p>
-      <p style="margin:0;font-size:13px;font-weight:700;color:#0f172a;font-family:Geist,Arial,Helvetica,sans-serif;">L'équipe Pilotis SGP</p>
+      <p style="margin:0 0 4px;font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">${msg("plRegards")}</p>
+      <p style="margin:0;font-size:13px;font-weight:700;color:#0f172a;font-family:Geist,Arial,Helvetica,sans-serif;">${msg("plTeam")}</p>
     </td>
   </tr>
 

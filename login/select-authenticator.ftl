@@ -6,12 +6,12 @@
 -->
 <@layout.registrationLayout displayMessage=false showAnotherWayIfPresent=false; section>
 <#if section = "title">
-  Vérification
+  ${msg("plVerification")}
 <#elseif section = "form">
   <div class="pl-stack">
     <div>
       <@pl.backLink href=url.loginRestartFlowUrl/>
-      <@pl.heading title="Choisissez une méthode" subtitle="Sélectionnez la façon dont vous souhaitez confirmer votre identité."/>
+      <@pl.heading title=msg("plChooseMethod") subtitle=msg("plChooseMethodSubtitle")/>
     </div>
     <@pl.globalMessage/>
     <form id="kc-select-credential-form" action="${url.loginAction}" method="post" class="pl-choices">
@@ -23,10 +23,10 @@
           <span>
             <span class="pl-choice-title">
               <#switch s.displayName>
-                <#case "otp-display-name">Application d'authentification<#break>
-                <#case "webauthn-display-name">Clé de sécurité<#break>
-                <#case "webauthn-passwordless-display-name">Clé d'accès sans mot de passe<#break>
-                <#case "password-display-name">Mot de passe<#break>
+                <#case "otp-display-name">${msg("plAuthenticatorApp")}<#break>
+                <#case "webauthn-display-name">${msg("plSecurityKey")}<#break>
+                <#case "webauthn-passwordless-display-name">${msg("plPasskey")}<#break>
+                <#case "password-display-name">${msg("plPassword")}<#break>
                 <#default>${msg(s.displayName)}
               </#switch>
             </span>

@@ -7,13 +7,13 @@
 -->
 <@layout.registrationLayout displayMessage=false; section>
 <#if section = "title">
-  Page expirée
+  ${msg("plPageExpired")}
 <#elseif section = "form">
-  <@pl.stateCard icon="hourglass" title="Cette page a expiré"
-      description="Votre tentative de connexion est restée ouverte trop longtemps. Recommencez, cela ne prend qu'un instant.">
+  <@pl.stateCard icon="hourglass" title=msg("plPageExpiredTitle")
+      description=msg("plPageExpiredDesc")>
     <div class="pl-actions">
-      <@pl.linkButton href=url.loginRestartFlowUrl label="Recommencer la connexion" id="loginRestartLink"/>
-      <@pl.linkButton href=url.loginAction label="Reprendre là où j'en étais" variant="outline" id="loginContinueLink"/>
+      <@pl.linkButton href=url.loginRestartFlowUrl label=msg("plRestartLogin") id="loginRestartLink"/>
+      <@pl.linkButton href=url.loginAction label=msg("plResumeLogin") variant="outline" id="loginContinueLink"/>
     </div>
   </@pl.stateCard>
 </#if>

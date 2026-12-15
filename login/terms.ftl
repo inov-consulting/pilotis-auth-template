@@ -10,7 +10,7 @@
     <div id="kc-terms-text" class="pl-scroll" tabindex="0"><#if msg("termsTextHtml") != "termsTextHtml">${kcSanitize(msg("termsTextHtml"))?no_esc}<#else>${kcSanitize(msg("termsText"))?no_esc}</#if></div>
     <form action="${url.loginAction}" method="post" class="pl-actions" data-pl-form>
       <@pl.submit label=msg("doAccept") name="accept" id="kc-accept" extraClass=""/>
-      <@pl.submit label="Refuser" variant="outline" name="cancel" id="kc-decline" extraClass="" formnovalidate=true/>
+      <@pl.submit label=msg("plDeny") variant="outline" name="cancel" id="kc-decline" extraClass="" formnovalidate=true/>
     </form>
   </div>
 </#if>

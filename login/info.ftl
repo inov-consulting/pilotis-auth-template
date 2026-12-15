@@ -27,56 +27,56 @@
 </#if>
 
 <#if section = "title">
-  <#if isInvitationConfirm>Invitation<#elseif isEmailSent>E-mail envoyé<#elseif isPasswordUpdated>Mot de passe mis à jour<#elseif isLoggedOut>Déconnexion<#else>Information</#if>
+  <#if isInvitationConfirm>${msg("plInvitation")}<#elseif isEmailSent>${msg("plEmailSent")}<#elseif isPasswordUpdated>${msg("plPasswordUpdated")}<#elseif isLoggedOut>${msg("plSignOutTitle")}<#else>${msg("plInformation")}</#if>
 <#elseif section = "form">
 
   <#if isInvitationConfirm>
     <#-- Mémorise le parcours pour que l'écran « mot de passe » suivant s'affiche en mode invitation -->
     <script>(function(){var t=Pilotis.actionToken();if(!t||t.type==='execute-actions')Pilotis.flow.set('invitation');})();</script>
     <div class="pl-stack">
-      <@pl.heading title="Activez votre accès" subtitle="Votre administrateur vous a invité·e sur Pilotis. Quelques étapes suffisent pour finaliser votre compte."/>
+      <@pl.heading title=msg("plActivateTitle") subtitle=msg("plInviteIntroSubtitle")/>
       <ul class="pl-state-list" style="max-width:none;margin:0">
         <#list requiredActions as a>
           <li><@pl.icon "circle-check"/>
             <#switch a>
-              <#case "UPDATE_PASSWORD">Définir votre mot de passe<#break>
-              <#case "CONFIGURE_TOTP">Activer la double authentification<#break>
-              <#case "UPDATE_PROFILE">Vérifier vos informations<#break>
-              <#case "VERIFY_EMAIL">Confirmer votre adresse e-mail<#break>
-              <#case "TERMS_AND_CONDITIONS">Accepter les conditions d'utilisation<#break>
-              <#case "webauthn-register">Enregistrer une clé de sécurité<#break>
+              <#case "UPDATE_PASSWORD">${msg("plRaUpdatePassword")}<#break>
+              <#case "CONFIGURE_TOTP">${msg("plRaConfigureTotp")}<#break>
+              <#case "UPDATE_PROFILE">${msg("plRaUpdateProfile")}<#break>
+              <#case "VERIFY_EMAIL">${msg("plRaVerifyEmail")}<#break>
+              <#case "TERMS_AND_CONDITIONS">${msg("plRaTerms")}<#break>
+              <#case "webauthn-register">${msg("plRaWebauthn")}<#break>
               <#default>${msg("requiredAction.${a}")}
             </#switch>
           </li>
         </#list>
       </ul>
-      <@pl.linkButton href=actionUri label="Commencer" iconName="shield-check" id="kc-proceed"/>
-      <@pl.note>En continuant, vous confirmez être bien la personne invitée par votre administrateur.</@pl.note>
+      <@pl.linkButton href=actionUri label=msg("plGetStarted") iconName="shield-check" id="kc-proceed"/>
+      <@pl.note>${msg("plContinueNote")}</@pl.note>
     </div>
 
   <#elseif isEmailSent>
-    <@pl.stateCard icon="mail-check" tone="ok" title="Vérifiez votre boîte mail"
-        description="Si un compte Pilotis existe pour cette adresse, un lien vient d'y être envoyé.">
-      <#if !skipLink??><@pl.linkButton href=url.loginUrl label="Retour à la connexion" variant="outline"/></#if>
+    <@pl.stateCard icon="mail-check" tone="ok" title=msg("plEmailSentTitle")
+        description=msg("plEmailSentDesc")>
+      <#if !skipLink??><@pl.linkButton href=url.loginUrl label=msg("plBackToLogin") variant="outline"/></#if>
     </@pl.stateCard>
 
   <#elseif isPasswordUpdated>
     <div data-pl-info>
-      <@pl.stateCard icon="circle-check" tone="ok" title="Mot de passe mis à jour" variant="mot-de-passe"
-          description="Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.">
-        <#if !skipLink??><@pl.linkButton href=backHref label="Retour à la connexion" variant="outline"/></#if>
+      <@pl.stateCard icon="circle-check" tone="ok" title=msg("plPasswordUpdated") variant="mot-de-passe"
+          description=msg("plPasswordUpdatedDesc")>
+        <#if !skipLink??><@pl.linkButton href=backHref label=msg("plBackToLogin") variant="outline"/></#if>
       </@pl.stateCard>
-      <@pl.stateCard icon="circle-check" tone="ok" title="Votre accès est activé" variant="invitation" hidden=true
-          description="Votre compte Pilotis est prêt. Vous pouvez maintenant vous connecter avec votre email et votre mot de passe.">
-        <#if !skipLink??><@pl.linkButton href=backHref label="Aller à la connexion"/></#if>
+      <@pl.stateCard icon="circle-check" tone="ok" title=msg("plAccessActivated") variant="invitation" hidden=true
+          description=msg("plAccessActivatedDesc")>
+        <#if !skipLink??><@pl.linkButton href=backHref label=msg("plGoToLogin")/></#if>
       </@pl.stateCard>
     </div>
     <script>(function(){if(Pilotis.flow.get()==='invitation'){Pilotis.showVariant(document.querySelector('[data-pl-info]'),'invitation');}Pilotis.flow.clear();})();</script>
 
   <#elseif isLoggedOut>
-    <@pl.stateCard icon="shield-check" tone="ok" title="Vous avez été déconnecté"
-        description="Votre session est fermée. Vous pouvez quitter cette page ou vous reconnecter.">
-      <@pl.linkButton href=backHref label="Se reconnecter"/>
+    <@pl.stateCard icon="shield-check" tone="ok" title=msg("plSignedOut")
+        description=msg("plSignedOutDesc")>
+      <@pl.linkButton href=backHref label=msg("plSignInAgain")/>
     </@pl.stateCard>
 
   <#else>
@@ -86,13 +86,13 @@
         description=kcSanitize(s)?no_esc>
       <#if !skipLink??>
         <#if pageRedirectUri?has_content>
-          <@pl.linkButton href=pageRedirectUri label="Retour à l'application" variant="outline"/>
+          <@pl.linkButton href=pageRedirectUri label=msg("plBackToApp") variant="outline"/>
         <#elseif actionUri?has_content>
-          <@pl.linkButton href=actionUri label="Continuer"/>
+          <@pl.linkButton href=actionUri label=msg("plContinue")/>
         <#elseif client?? && client.baseUrl?has_content>
-          <@pl.linkButton href=client.baseUrl label="Retour à l'application" variant="outline"/>
+          <@pl.linkButton href=client.baseUrl label=msg("plBackToApp") variant="outline"/>
         <#else>
-          <@pl.linkButton href=url.loginUrl label="Retour à la connexion" variant="outline"/>
+          <@pl.linkButton href=url.loginUrl label=msg("plBackToLogin") variant="outline"/>
         </#if>
       </#if>
     </@pl.stateCard>

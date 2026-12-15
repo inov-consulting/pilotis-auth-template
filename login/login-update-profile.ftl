@@ -10,7 +10,7 @@
 -->
 <@layout.registrationLayout displayMessage=false; section>
 <#if section = "title">
-  Invitation
+  ${msg("plInvitation")}
 <#elseif section = "form">
   <#-- Valeurs pour la carte d'identité -->
   <#assign firstName = ""><#assign lastName = ""><#assign email = "">
@@ -31,7 +31,7 @@
 
   <#if !isAppInitiatedAction??><script>Pilotis.flow.set('invitation');</script></#if>
   <div class="pl-stack">
-    <@pl.heading title="Activez votre accès" subtitle="Vérifiez vos informations avant de définir votre mot de passe."/>
+    <@pl.heading title=msg("plActivateTitle") subtitle=msg("plProfileSubtitle")/>
 
     <#if displayName?has_content || email?has_content>
       <div class="pl-identity">
@@ -70,13 +70,13 @@
         </#if>
       </div>
 
-      <@pl.submit label="Continuer" iconName="shield-check"/>
+      <@pl.submit label=msg("plContinue") iconName="shield-check"/>
       <#if isAppInitiatedAction??>
-        <@pl.submit label="Annuler" variant="outline" name="cancel-aia" value="true" extraClass="" formnovalidate=true/>
+        <@pl.submit label=msg("plCancel") variant="outline" name="cancel-aia" value="true" extraClass="" formnovalidate=true/>
       </#if>
     </form>
 
-    <@pl.note>En continuant, vous confirmez être bien la personne invitée par votre administrateur.</@pl.note>
+    <@pl.note>${msg("plContinueNote")}</@pl.note>
   </div>
 </#if>
 </@layout.registrationLayout>

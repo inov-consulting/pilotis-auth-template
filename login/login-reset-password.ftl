@@ -7,7 +7,7 @@
 -->
 <@layout.registrationLayout displayMessage=false; section>
 <#if section = "title">
-  Mot de passe oublié
+  ${msg("plForgotTitle")}
 <#elseif section = "form">
   <#assign emailError = "">
   <#if messagesPerField.existsError('username')>
@@ -22,25 +22,25 @@
   <div class="pl-stack">
     <div>
       <@pl.backLink href=url.loginUrl/>
-      <@pl.heading title="Mot de passe oublié ?" subtitle="Indiquez votre email professionnel, nous vous envoyons un lien pour en choisir un nouveau."/>
+      <@pl.heading title=msg("plForgotPassword") subtitle=msg("plForgotSubtitle")/>
     </div>
 
     <@pl.globalMessage skipErrors=emailError?has_content/>
 
     <form id="kc-reset-password-form" class="pl-stack" action="${url.loginAction}" method="post" data-pl-form>
       <#if realm.loginWithEmailAllowed>
-        <@pl.field id="username" name="username" label="E-mail" type=emailOnly?then("email", "text")
+        <@pl.field id="username" name="username" label=msg("plEmail") type=emailOnly?then("email", "text")
             value=(auth.attemptedUsername)!'' iconName="mail" placeholder="prenom.nom@structure.cm"
             autocomplete=emailOnly?then("email", "username") autofocus=true error=emailError
             validate=emailOnly?then("required email", "required")
-            messages={"required": "Saisissez votre adresse e-mail.", "email": "Saisissez une adresse e-mail valide (prenom.nom@structure.cm)."}/>
+            messages={"required": msg("plEmailRequired"), "email": msg("plEmailInvalid")}/>
       <#else>
-        <@pl.field id="username" name="username" label="Nom d'utilisateur" value=(auth.attemptedUsername)!''
+        <@pl.field id="username" name="username" label=msg("plUsername") value=(auth.attemptedUsername)!''
             autocomplete="username" autofocus=true error=emailError
-            validate="required" messages={"required": "Saisissez votre nom d'utilisateur."}/>
+            validate="required" messages={"required": msg("plUsernameRequired")}/>
       </#if>
 
-      <@pl.submit label="Envoyer le lien" iconName="send-horizontal"/>
+      <@pl.submit label=msg("plSendLink") iconName="send-horizontal"/>
     </form>
   </div>
 </#if>

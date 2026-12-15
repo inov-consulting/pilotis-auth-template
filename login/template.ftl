@@ -40,13 +40,13 @@
   <#assign plTitleText = plHeader?markup_string?replace("<[^>]*>", "", "r")?trim>
 </#if>
 <!DOCTYPE html>
-<html class="${properties.kcHtmlClass!} pl-html" lang="${LANG_CODE}" dir="<#if LANG_CODE?starts_with('ar')>rtl<#else>ltr</#if>">
+<html class="${properties.kcHtmlClass!} pl-html" lang="${LANG_CODE}" dir="ltr">
 <head>
     <meta charset="utf-8">
     <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light">
-    <title><#if plTitleText?has_content>${plTitleText?no_esc} · Pilotis Asset Management<#else>Authentification · Pilotis Asset Management</#if></title>
+    <title><#if plTitleText?has_content>${plTitleText?no_esc} · Pilotis Asset Management<#else>${msg("plPageAuth")} · Pilotis Asset Management</#if></title>
 
     <link rel="icon" href="${url.resourcesPath}/images/favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="152x152" href="${url.resourcesPath}/images/logotype/apple-touch-icon-ipad-retina-152x152.png">
@@ -98,13 +98,13 @@
 
     <div class="pl-main">
       <div class="pl-banner">
-        <p>Plateforme en ligne<br>de conformité réglementaire.</p>
+        <p>${msg("plTagline1")}<br>${msg("plTagline2")}</p>
       </div>
 
       <div class="pl-content">
         <#if realm.internationalizationEnabled && locale?? && locale.supported?size gt 1>
           <details class="pl-locale">
-            <summary aria-label="Langue">${locale.current}<@pl.icon "chevron-down" "pl-i-sm"/></summary>
+            <summary aria-label="${msg("plLanguage")}">${locale.current}<@pl.icon "chevron-down" "pl-i-sm"/></summary>
             <ul>
               <#list locale.supported as l>
                 <#if l.label != locale.current><li><a href="${l.url}">${l.label}</a></li></#if>
@@ -154,27 +154,27 @@
           </main>
         </div>
 
-        <p class="pl-copyright">© ${.now?string("yyyy")} Pilotis. Tous droits réservés.</p>
+        <p class="pl-copyright">${msg("plCopyright", .now?string("yyyy"))}</p>
       </div>
     </div>
 
     <#-- Colonne de marque de Pilotis Asset Management (AuthShowcase de la maquette V2) -->
     <#assign plSlides = [
-      {"src": "accueil.webp", "titre": "Accueil", "legende": "Actif net total, flux nets de la semaine et depuis le 1er janvier, porteurs de parts.",
-       "alt": "Accueil de l'espace SGP : actif net total, flux nets de la semaine et depuis le 1er janvier, porteurs de parts, courbe de l'actif net sur 12 semaines."},
-      {"src": "imports.webp", "titre": "Imports", "legende": "Le fichier d'un tiers est vérifié ligne par ligne avant sa publication.",
-       "alt": "Écran Imports : nouveau dépôt d'un fichier de tiers (type de fichier, tiers émetteur, zone de dépôt), vérifié ligne par ligne avant publication."},
-      {"src": "utilisateurs.webp", "titre": "Utilisateurs", "legende": "Les comptes de la société, leurs rôles, leurs fonds et leur état.",
-       "alt": "Écran Utilisateurs : comptes de la société avec leurs rôles, leurs fonds, leur état (actif ou invitation en attente) et les actions Rôles et Désactiver."},
-      {"src": "societe-de-gestion.webp", "titre": "Société de gestion", "legende": "La fiche d'identification reprise dans les rapports.",
-       "alt": "Écran Société de gestion : fiche d'identification reprise dans les rapports (dénomination, forme juridique, siège, capital, agrément COSUMAF)."}
+      {"src": "accueil.webp", "titre": msg("plSlideHome"), "legende": msg("plSlideHomeText"),
+       "alt": msg("plSlideHomeAlt")},
+      {"src": "imports.webp", "titre": msg("plSlideImports"), "legende": msg("plSlideImportsText"),
+       "alt": msg("plSlideImportsAlt")},
+      {"src": "utilisateurs.webp", "titre": msg("plSlideUsers"), "legende": msg("plSlideUsersText"),
+       "alt": msg("plSlideUsersAlt")},
+      {"src": "societe-de-gestion.webp", "titre": msg("plSlideCompany"), "legende": msg("plSlideCompanyText"),
+       "alt": msg("plSlideCompanyAlt")}
     ]>
     <aside class="pl-showcase" aria-label="Pilotis Asset Management">
       <div class="pl-showcase-glow" aria-hidden="true"></div>
       <div class="pl-showcase-copy">
-        <h2>Plateforme en ligne<br>de conformité réglementaire.</h2>
+        <h2>${msg("plTagline1")}<br>${msg("plTagline2")}</h2>
       </div>
-      <section class="pl-carousel" data-pl-carousel aria-roledescription="carrousel" aria-label="Écrans de l'espace SGP">
+      <section class="pl-carousel" data-pl-carousel aria-roledescription="${msg("plCarousel")}" aria-label="${msg("plCarouselLabel")}">
         <div class="pl-carousel-stage">
           <div class="pl-carousel-layer pl-carousel-layer-1" aria-hidden="true"></div>
           <div class="pl-carousel-layer pl-carousel-layer-2" aria-hidden="true"></div>
@@ -194,13 +194,13 @@
             <p class="pl-carousel-legend" data-pl-caption-text>${plSlides[0].legende}</p>
           </div>
           <div class="pl-carousel-nav">
-            <button type="button" class="pl-carousel-arrow" data-pl-prev aria-label="Écran précédent"><@pl.icon "chevron-left"/></button>
-            <div class="pl-carousel-dots" role="group" aria-label="Choisir l'écran">
+            <button type="button" class="pl-carousel-arrow" data-pl-prev aria-label="${msg("plPrevScreen")}"><@pl.icon "chevron-left"/></button>
+            <div class="pl-carousel-dots" role="group" aria-label="${msg("plChooseScreen")}">
               <#list plSlides as s>
-                <button type="button" class="pl-carousel-dot" data-pl-dot<#if s?index == 0> aria-current="true"</#if> aria-label="${s.titre} (${s?index + 1} sur ${plSlides?size})"><span></span></button>
+                <button type="button" class="pl-carousel-dot" data-pl-dot<#if s?index == 0> aria-current="true"</#if> aria-label="${msg("plScreenPosition", s.titre, (s?index + 1)?c, plSlides?size?c)}"><span></span></button>
               </#list>
             </div>
-            <button type="button" class="pl-carousel-arrow" data-pl-next aria-label="Écran suivant"><@pl.icon "chevron-right"/></button>
+            <button type="button" class="pl-carousel-arrow" data-pl-next aria-label="${msg("plNextScreen")}"><@pl.icon "chevron-right"/></button>
           </div>
         </div>
       </section>
@@ -208,6 +208,18 @@
   </div>
 
   <div class="pl-toaster" aria-live="polite"></div>
+  <#-- Textes utilisés par resources/js/pilotis.js, dans la langue de la page -->
+  <div id="pl-i18n" hidden
+       data-required="${msg("plFieldRequired")}"
+       data-email="${msg("plEmailInvalidShort")}"
+       data-otp="${msg("plOtpRequired", "{n}")}"
+       data-policy="${msg("plPasswordHint")}"
+       data-match="${msg("plPasswordMismatch")}"
+       data-show-password="${msg("plShowPassword")}"
+       data-hide-password="${msg("plHidePassword")}"
+       data-key-copied="${msg("plKeyCopied")}"
+       data-copy-failed="${msg("plCopyFailed")}"
+       data-copy-failed-help="${msg("plCopyFailedHelp")}"></div>
 </body>
 </html>
 </#macro>

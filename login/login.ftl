@@ -17,7 +17,7 @@
 <#assign isPasswordUpdated = isSuccess && (summary == msg("accountPasswordUpdatedMessage") || summary == msg("accountUpdatedMessage"))>
 <@layout.registrationLayout displayMessage=false; section>
 <#if section = "title">
-  <#if isDisabled>Compte désactivé<#elseif isLocked>Compte verrouillé<#elseif isEmailSent>E-mail envoyé<#else>Connexion</#if>
+  <#if isDisabled>${msg("plAccountDisabled")}<#elseif isLocked>${msg("plAccountLocked")}<#elseif isEmailSent>${msg("plEmailSent")}<#else>${msg("plLoginTitle")}</#if>
 <#elseif section = "form">
   <#assign usernameLocked = usernameEditDisabled?? || usernameHidden??>
   <#assign hasFieldError = messagesPerField.existsError('username','password')>
@@ -27,29 +27,29 @@
   <script>Pilotis.flow.clear();</script>
 
   <#if isDisabled>
-    <@pl.stateCard icon="shield-off" tone="critical" title="Votre accès a été désactivé"
-        description="Un administrateur a désactivé ce compte. Rapprochez-vous de votre super admin pour le réactiver.">
-      <@pl.linkButton href=url.loginUrl label="Retour à la connexion" variant="outline"/>
+    <@pl.stateCard icon="shield-off" tone="critical" title=msg("plDisabledTitle")
+        description=msg("plDisabledDesc")>
+      <@pl.linkButton href=url.loginUrl label=msg("plBackToLogin") variant="outline"/>
     </@pl.stateCard>
 
   <#elseif isLocked>
-    <@pl.stateCard icon="lock-keyhole" tone="critical" title="Accès temporairement bloqué"
-        description="Trop de tentatives de connexion ont échoué. Par sécurité, l'accès à ce compte est suspendu. Réessayez plus tard ou contactez votre administrateur.">
-      <@pl.linkButton href=url.loginUrl label="Retour à la connexion" variant="outline"/>
+    <@pl.stateCard icon="lock-keyhole" tone="critical" title=msg("plLockedTitle")
+        description=msg("plLockedDesc")>
+      <@pl.linkButton href=url.loginUrl label=msg("plBackToLogin") variant="outline"/>
     </@pl.stateCard>
 
   <#elseif isEmailSent>
-    <@pl.stateCard icon="mail-check" tone="ok" title="Vérifiez votre boîte mail"
-        description="Si un compte Pilotis existe pour cette adresse, un lien vient d'y être envoyé.">
-      <@pl.linkButton href=url.loginUrl label="Retour à la connexion" variant="outline"/>
+    <@pl.stateCard icon="mail-check" tone="ok" title=msg("plEmailSentTitle")
+        description=msg("plEmailSentDesc")>
+      <@pl.linkButton href=url.loginUrl label=msg("plBackToLogin") variant="outline"/>
     </@pl.stateCard>
 
   <#else>
     <div class="pl-stack">
-      <@pl.heading title="Connexion" subtitle="Accès réservé aux comptes invités par votre administrateur."/>
+      <@pl.heading title=msg("plLoginTitle") subtitle=msg("plLoginSubtitle")/>
 
       <#if isPasswordUpdated>
-        <@pl.notice tone="ok" iconName="circle-check">Mot de passe mis à jour. Connectez-vous avec votre nouveau mot de passe.</@pl.notice>
+        <@pl.notice tone="ok" iconName="circle-check">${msg("plPasswordUpdatedBanner")}</@pl.notice>
       <#elseif isSuccess>
         <@pl.notice tone="ok" iconName="circle-check">${kcSanitize(summary)?no_esc}</@pl.notice>
       </#if>
@@ -59,28 +59,28 @@
         <input type="hidden" id="id-hidden-input" name="credentialId" <#if auth?? && auth.selectedCredential?has_content>value="${auth.selectedCredential}"</#if>/>
         <div class="pl-fields">
           <#if realm.loginWithEmailAllowed>
-            <@pl.field id="username" name="username" label="E-mail"
+            <@pl.field id="username" name="username" label=msg("plEmail")
                 type=realm.registrationEmailAsUsername?then("email", "text")
                 value=(login.username)!'' iconName="mail" placeholder="prenom.nom@structure.cm"
                 autocomplete=realm.registrationEmailAsUsername?then("email", "username")
                 autofocus=!hasFieldError && !(login.username)?has_content readonly=usernameLocked
                 validate=realm.registrationEmailAsUsername?then("required email", "required")
-                messages={"required": "Saisissez votre adresse e-mail.", "email": "Saisissez une adresse e-mail valide (prenom.nom@structure.cm)."}
+                messages={"required": msg("plEmailRequired"), "email": msg("plEmailInvalid")}
                 invalid=hasFieldError/>
           <#else>
-            <@pl.field id="username" name="username" label="Nom d'utilisateur"
+            <@pl.field id="username" name="username" label=msg("plUsername")
                 value=(login.username)!'' autocomplete="username"
                 autofocus=!hasFieldError && !(login.username)?has_content readonly=usernameLocked
-                validate="required" messages={"required": "Saisissez votre nom d'utilisateur."}
+                validate="required" messages={"required": msg("plUsernameRequired")}
                 invalid=hasFieldError/>
           </#if>
 
-          <@pl.password id="password" name="password" label="Mot de passe" autocomplete="current-password"
+          <@pl.password id="password" name="password" label=msg("plPassword") autocomplete="current-password"
               autofocus=hasFieldError || (login.username)?has_content
               error=credentialsError
-              messages={"required": "Saisissez votre mot de passe."}>
+              messages={"required": msg("plPasswordRequired")}>
             <#if realm.resetPasswordAllowed>
-              <a href="${url.loginResetCredentialsUrl}" class="pl-label-action">Mot de passe oublié ?</a>
+              <a href="${url.loginResetCredentialsUrl}" class="pl-label-action">${msg("plForgotPassword")}</a>
             </#if>
           </@pl.password>
         </div>
@@ -89,16 +89,16 @@
           <label class="pl-check">
             <input type="checkbox" id="rememberMe" name="rememberMe" <#if (login.rememberMe)??>checked</#if>>
             <span class="pl-check-box" aria-hidden="true"><@pl.icon "check"/></span>
-            <span class="pl-check-label">Se souvenir de moi</span>
+            <span class="pl-check-label">${msg("plRememberMe")}</span>
           </label>
         </#if>
 
-        <@pl.submit label="Se connecter" iconName="lock" name="login" id="kc-login"/>
+        <@pl.submit label=msg("plSignIn") iconName="lock" name="login" id="kc-login"/>
       </form>
 
       <#if realm.password && social?? && social.providers?? && social.providers?has_content>
         <div class="pl-divider">
-          <span class="pl-hint">ou</span>
+          <span class="pl-hint">${msg("plOr")}</span>
           <div class="pl-actions">
             <#list social.providers as p>
               <a id="social-${p.alias}" href="${p.loginUrl}" class="pl-btn pl-btn-outline">${p.displayName!p.alias}</a>
@@ -108,9 +108,9 @@
       </#if>
 
       <#if realm.password && realm.registrationAllowed && !registrationDisabled?? && !usernameLocked>
-        <@pl.note>Vous n'avez pas encore de compte ? <a href="${url.registrationUrl}">Créer un compte</a></@pl.note>
+        <@pl.note>${msg("plNoAccount")} <a href="${url.registrationUrl}">${msg("plCreateAccount")}</a></@pl.note>
       <#else>
-        <@pl.note>Vous n'avez pas encore de compte ? Contactez votre administrateur : l'accès à Pilotis se fait uniquement sur invitation.</@pl.note>
+        <@pl.note>${msg("plInviteOnly")}</@pl.note>
       </#if>
     </div>
   </#if>

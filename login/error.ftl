@@ -18,7 +18,7 @@
 -->
 <@layout.registrationLayout displayMessage=false; section>
 <#if section = "title">
-  Erreur
+  ${msg("plError")}
 <#elseif section = "form">
   <#assign s = message?has_content?then(message.summary, "")>
   <#assign kind = "other">
@@ -50,48 +50,48 @@
   <#assign showBack = !skipLink??>
 
   <div data-pl-error data-kind="${kind}">
-    <@pl.stateCard variant="erreur" hidden=(initial != "erreur") icon="triangle-alert" tone="critical" title="Une erreur est survenue"
-        description="Nous n'avons pas pu terminer cette opération. Réessayez, et si le problème persiste, contactez votre administrateur."
+    <@pl.stateCard variant="erreur" hidden=(initial != "erreur") icon="triangle-alert" tone="critical" title=msg("plErrorTitle")
+        description=msg("plErrorDesc")
         detail=(kind == "other" && s?has_content)?then(kcSanitize(s)?no_esc, "")>
-      <#if showBack><@pl.linkButton href=backHref label="Retour à la connexion" id="backToApplication"/></#if>
+      <#if showBack><@pl.linkButton href=backHref label=msg("plBackToLogin") id="backToApplication"/></#if>
     </@pl.stateCard>
 
-    <@pl.stateCard variant="verrouille" hidden=(initial != "verrouille") icon="lock-keyhole" tone="critical" title="Accès temporairement bloqué"
-        description="Trop de tentatives de connexion ont échoué. Par sécurité, l'accès à ce compte est suspendu. Réessayez plus tard ou contactez votre administrateur.">
-      <#if showBack><@pl.linkButton href=backHref label="Retour à la connexion" variant="outline"/></#if>
+    <@pl.stateCard variant="verrouille" hidden=(initial != "verrouille") icon="lock-keyhole" tone="critical" title=msg("plLockedTitle")
+        description=msg("plLockedDesc")>
+      <#if showBack><@pl.linkButton href=backHref label=msg("plBackToLogin") variant="outline"/></#if>
     </@pl.stateCard>
 
-    <@pl.stateCard variant="desactive" hidden=(initial != "desactive") icon="shield-off" tone="critical" title="Votre accès a été désactivé"
-        description="Un administrateur a désactivé ce compte. Rapprochez-vous de votre super admin pour le réactiver.">
-      <#if showBack><@pl.linkButton href=backHref label="Retour à la connexion" variant="outline"/></#if>
+    <@pl.stateCard variant="desactive" hidden=(initial != "desactive") icon="shield-off" tone="critical" title=msg("plDisabledTitle")
+        description=msg("plDisabledDesc")>
+      <#if showBack><@pl.linkButton href=backHref label=msg("plBackToLogin") variant="outline"/></#if>
     </@pl.stateCard>
 
-    <@pl.stateCard variant="lien-expire" hidden=(initial != "lien-expire") icon="triangle-alert" tone="critical" title="Ce lien n'est plus valide"
-        description="Ce lien de réinitialisation a expiré ou a déjà été utilisé. Demandez-en un nouveau depuis l'écran de connexion."/>
+    <@pl.stateCard variant="lien-expire" hidden=(initial != "lien-expire") icon="triangle-alert" tone="critical" title=msg("plLinkInvalid")
+        description=msg("plResetLinkExpiredDesc")/>
 
-    <@pl.stateCard variant="invitation-expire" hidden=true icon="clock" title="Ce lien d'invitation a expiré"
-        description="Les liens d'invitation sont valables 72 heures. Demandez à votre administrateur de vous en envoyer un nouveau.">
+    <@pl.stateCard variant="invitation-expire" hidden=true icon="clock" title=msg("plInviteExpired")
+        description=msg("plInviteExpiredDesc")>
       <#if properties.invitationRenewalUrl?has_content>
         <div class="pl-actions">
-          <div data-pl-renew-error hidden><@pl.alert text="La demande n'a pas pu être transmise. Réessayez dans un instant ou contactez directement votre administrateur."/></div>
+          <div data-pl-renew-error hidden><@pl.alert text=msg("plRenewFailed")/></div>
           <button type="button" class="pl-btn pl-btn-outline" data-pl-renew="${properties.invitationRenewalUrl}">
-            <@pl.icon "loader-circle" "pl-i pl-spinner"/>Demander un nouveau lien
+            <@pl.icon "loader-circle" "pl-i pl-spinner"/>${msg("plRequestNewLink")}
           </button>
         </div>
       </#if>
     </@pl.stateCard>
 
-    <@pl.stateCard variant="invitation-utilise" hidden=true icon="user-check" title="Ce compte est déjà activé"
-        description="Cette invitation a déjà été utilisée. Connectez-vous avec l'email et le mot de passe que vous avez définis.">
-      <@pl.linkButton href=backHref label="Aller à la connexion"/>
+    <@pl.stateCard variant="invitation-utilise" hidden=true icon="user-check" title=msg("plInviteUsed")
+        description=msg("plInviteUsedDesc")>
+      <@pl.linkButton href=backHref label=msg("plGoToLogin")/>
     </@pl.stateCard>
 
-    <@pl.stateCard variant="invitation-revoque" hidden=true icon="ban" tone="critical" title="Cette invitation a été annulée"
-        description="Votre administrateur a révoqué cette invitation avant son activation. Rapprochez-vous de lui si c'est inattendu."/>
+    <@pl.stateCard variant="invitation-revoque" hidden=true icon="ban" tone="critical" title=msg("plInviteRevoked")
+        description=msg("plInviteRevokedDesc")/>
 
-    <@pl.stateCard variant="lien-demande" hidden=true icon="send-horizontal" tone="ok" title="Demande transmise"
-        description="Votre administrateur a été prévenu. Dès qu'il aura renvoyé votre invitation, vous recevrez un nouvel e-mail avec un lien valable 72 heures.">
-      <@pl.linkButton href=backHref label="Retour à la connexion" variant="outline"/>
+    <@pl.stateCard variant="lien-demande" hidden=true icon="send-horizontal" tone="ok" title=msg("plRequestSent")
+        description=msg("plRequestSentDesc")>
+      <@pl.linkButton href=backHref label=msg("plBackToLogin") variant="outline"/>
     </@pl.stateCard>
   </div>
   <script>Pilotis.resolveErrorVariant();</script>
