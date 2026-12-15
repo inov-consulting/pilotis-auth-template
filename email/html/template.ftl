@@ -17,11 +17,11 @@
   <link href="${properties.fontsCssUrl}" rel="stylesheet" type="text/css" />
   </#if>
 </head>
-<body style="margin:0;padding:0;background-color:#f5f6fb;font-family:Geist,Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;mso-line-height-rule:exactly;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f5f6fb;">
+<body style="margin:0;padding:0;background-color:#f8fafc;font-family:Geist,Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;mso-line-height-rule:exactly;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8fafc;">
   <tr>
     <td align="center" style="padding:32px 16px;">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border:1px solid #dbdee6;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.05);">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.05);">
 
         <!-- Top accent stripe -->
         <tr>
@@ -30,7 +30,7 @@
 
         <!-- Header: logo + category -->
         <tr>
-          <td style="padding:20px 28px 16px;border-bottom:1px solid #eef0f6;">
+          <td style="padding:20px 28px 16px;border-bottom:1px solid #f1f5f9;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
               <tr>
                 <td style="vertical-align:middle;">
@@ -41,11 +41,10 @@
                              les clients mail bloquent le SVG et les images data:. -->
                         <#assign logoSrc = (properties.logoUrl)!''>
                         <#if !logoSrc?has_content><#assign logoSrc = ((url.resourcesUrl)!'') + "/images/pilotis-logo.png"></#if>
-                        <img src="${logoSrc}" alt="Pilotis" width="92" height="36" style="height:36px;width:92px;display:block;border:0;outline:none;text-decoration:none;" />
+                        <img src="${logoSrc}" alt="Pilotis Asset Management" width="123" height="36" style="height:36px;width:123px;display:block;border:0;outline:none;text-decoration:none;" />
                       </td>
-                      <td style="vertical-align:middle;border-left:1px solid #dbdee6;padding-left:14px;">
-                        <p style="margin:0;font-size:16px;line-height:1.2;font-weight:600;color:#122d60;letter-spacing:0.02em;font-family:Saira,Arial,Helvetica,sans-serif;">SGP</p>
-                        <p style="margin:2px 0 0;font-size:9px;color:#5e636f;text-transform:uppercase;letter-spacing:0.1em;font-family:Geist,Arial,Helvetica,sans-serif;">${category}</p>
+                      <td style="vertical-align:middle;border-left:1px solid #e2e8f0;padding-left:14px;">
+                        <p style="margin:0;font-size:9px;color:#465062;text-transform:uppercase;letter-spacing:0.1em;font-family:Geist,Arial,Helvetica,sans-serif;">${category}</p>
                       </td>
                     </tr>
                   </table>
@@ -62,7 +61,7 @@
         <tr>
           <td style="background-color:#122d60;padding:22px 32px;text-align:center;">
             <p style="margin:0 0 3px;color:#ffffff;font-size:13px;font-weight:600;font-family:Saira,Arial,Helvetica,sans-serif;">Pilotis SGP</p>
-            <p style="margin:0;color:rgba(255,255,255,0.55);font-size:11px;font-family:Geist,Arial,Helvetica,sans-serif;">Le pilotage réglementaire, sans zone d'ombre.</p>
+            <p style="margin:0;color:rgba(255,255,255,0.55);font-size:11px;font-family:Geist,Arial,Helvetica,sans-serif;">Plateforme en ligne de conformité réglementaire.</p>
             <#if (properties.privacyUrl)?has_content>
             <p style="margin:12px 0 0;font-size:11px;font-family:Geist,Arial,Helvetica,sans-serif;">
               <a href="${properties.privacyUrl}" style="color:rgba(255,255,255,0.55);text-decoration:underline;">Politique de confidentialité</a>

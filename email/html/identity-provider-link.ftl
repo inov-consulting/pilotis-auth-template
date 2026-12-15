@@ -12,16 +12,16 @@
   <tr>
     <td style="padding:32px 32px 28px;font-family:Geist,Arial,Helvetica,sans-serif;">
 
-      <p style="margin:0 0 12px;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:#101622;font-family:Saira,Arial,Helvetica,sans-serif;">Bonjour ${user.firstName!''},</p>
-      <p style="margin:0 0 24px;font-size:14px;color:#5e636f;line-height:1.6;">Un fournisseur d'identité externe a été lié avec succès à votre compte Pilotis SGP. Vous pouvez désormais vous connecter en utilisant ce fournisseur.</p>
+      <p style="margin:0 0 12px;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:#0f172a;font-family:Saira,Arial,Helvetica,sans-serif;">Bonjour ${user.firstName!''},</p>
+      <p style="margin:0 0 24px;font-size:14px;color:#465062;line-height:1.6;">Un fournisseur d'identité externe a été lié avec succès à votre compte Pilotis SGP. Vous pouvez désormais vous connecter en utilisant ce fournisseur.</p>
 
       <!-- Info table -->
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef0f6;border-radius:14px;margin:0 0 20px;overflow:hidden;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1f5f9;border-radius:14px;margin:0 0 20px;overflow:hidden;">
         <tr>
-          <td style="padding:12px 16px;border-bottom:1px solid #dbdee6;">
+          <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td style="font-size:13px;color:#5e636f;font-family:Geist,Arial,Helvetica,sans-serif;">Fournisseur</td>
+                <td style="font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">Fournisseur</td>
                 <td align="right">
                   <span style="display:inline-block;background-color:#fbf4e6;color:#d48e00;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;text-transform:uppercase;font-family:Geist,Arial,Helvetica,sans-serif;letter-spacing:0.05em;">${identityProviderAlias!''}</span>
                 </td>
@@ -30,11 +30,11 @@
           </td>
         </tr>
         <tr>
-          <td style="padding:12px 16px;border-bottom:1px solid #dbdee6;">
+          <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td style="font-size:13px;color:#5e636f;font-family:Geist,Arial,Helvetica,sans-serif;">Compte lié</td>
-                <td align="right" style="font-size:13px;font-weight:700;color:#101622;font-family:Geist,Arial,Helvetica,sans-serif;">${identityProviderContext.username!user.email!''}</td>
+                <td style="font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">Compte lié</td>
+                <td align="right" style="font-size:13px;font-weight:700;color:#0f172a;font-family:Geist,Arial,Helvetica,sans-serif;">${identityProviderContext.username!user.email!''}</td>
               </tr>
             </table>
           </td>
@@ -43,8 +43,8 @@
           <td style="padding:12px 16px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td style="font-size:13px;color:#5e636f;font-family:Geist,Arial,Helvetica,sans-serif;">Adresse email</td>
-                <td align="right" style="font-size:13px;font-weight:700;color:#101622;font-family:Geist,Arial,Helvetica,sans-serif;">${user.email!''}</td>
+                <td style="font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">Adresse email</td>
+                <td align="right" style="font-size:13px;font-weight:700;color:#0f172a;font-family:Geist,Arial,Helvetica,sans-serif;">${user.email!''}</td>
               </tr>
             </table>
           </td>
@@ -73,13 +73,13 @@
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;">
         <tr>
           <td align="center">
-            <a href="${link}" style="display:inline-block;background-color:#464dbb;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:13px 32px;border-radius:14px;font-family:Geist,Arial,Helvetica,sans-serif;">Gérer mes fournisseurs d'identité</a>
+            <a href="${link}" style="display:inline-block;background-color:#1b45c4;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:13px 32px;border-radius:14px;font-family:Geist,Arial,Helvetica,sans-serif;">Gérer mes fournisseurs d'identité</a>
           </td>
         </tr>
       </table>
 
-      <p style="margin:0 0 4px;font-size:13px;color:#5e636f;font-family:Geist,Arial,Helvetica,sans-serif;">Cordialement,</p>
-      <p style="margin:0;font-size:13px;font-weight:700;color:#101622;font-family:Geist,Arial,Helvetica,sans-serif;">L'équipe Pilotis SGP</p>
+      <p style="margin:0 0 4px;font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">Cordialement,</p>
+      <p style="margin:0;font-size:13px;font-weight:700;color:#0f172a;font-family:Geist,Arial,Helvetica,sans-serif;">L'équipe Pilotis SGP</p>
     </td>
   </tr>
 

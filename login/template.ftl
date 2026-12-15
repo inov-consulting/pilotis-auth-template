@@ -46,7 +46,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light">
-    <title><#if plTitleText?has_content>${plTitleText?no_esc} · Pilotis<#else>Pilotis</#if></title>
+    <title><#if plTitleText?has_content>${plTitleText?no_esc} · Pilotis Asset Management<#else>Authentification · Pilotis Asset Management</#if></title>
 
     <link rel="icon" href="${url.resourcesPath}/images/favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="152x152" href="${url.resourcesPath}/images/logotype/apple-touch-icon-ipad-retina-152x152.png">
@@ -98,7 +98,7 @@
 
     <div class="pl-main">
       <div class="pl-banner">
-        <p>Le pilotage réglementaire, sans zone d'ombre.</p>
+        <p>Plateforme en ligne<br>de conformité réglementaire.</p>
       </div>
 
       <div class="pl-content">
@@ -115,7 +115,7 @@
 
         <div class="pl-center">
           <a href="${url.loginUrl}" class="pl-logo-link">
-            <img src="${url.resourcesPath}/images/pilotis-logo.svg" alt="Pilotis" class="pl-logo" width="1080" height="425">
+            <img src="${url.resourcesPath}/images/pilotis-asset-management.svg" alt="Pilotis Asset Management" class="pl-logo" width="964" height="282">
           </a>
 
           <main class="pl-slot">
@@ -158,30 +158,50 @@
       </div>
     </div>
 
-    <aside class="pl-showcase" aria-label="Pilotis">
+    <#-- Colonne de marque de Pilotis Asset Management (AuthShowcase de la maquette V2) -->
+    <#assign plSlides = [
+      {"src": "accueil.webp", "titre": "Accueil", "legende": "Actif net total, flux nets de la semaine et depuis le 1er janvier, porteurs de parts.",
+       "alt": "Accueil de l'espace SGP : actif net total, flux nets de la semaine et depuis le 1er janvier, porteurs de parts, courbe de l'actif net sur 12 semaines."},
+      {"src": "imports.webp", "titre": "Imports", "legende": "Le fichier d'un tiers est vérifié ligne par ligne avant sa publication.",
+       "alt": "Écran Imports : nouveau dépôt d'un fichier de tiers (type de fichier, tiers émetteur, zone de dépôt), vérifié ligne par ligne avant publication."},
+      {"src": "utilisateurs.webp", "titre": "Utilisateurs", "legende": "Les comptes de la société, leurs rôles, leurs fonds et leur état.",
+       "alt": "Écran Utilisateurs : comptes de la société avec leurs rôles, leurs fonds, leur état (actif ou invitation en attente) et les actions Rôles et Désactiver."},
+      {"src": "societe-de-gestion.webp", "titre": "Société de gestion", "legende": "La fiche d'identification reprise dans les rapports.",
+       "alt": "Écran Société de gestion : fiche d'identification reprise dans les rapports (dénomination, forme juridique, siège, capital, agrément COSUMAF)."}
+    ]>
+    <aside class="pl-showcase" aria-label="Pilotis Asset Management">
+      <div class="pl-showcase-glow" aria-hidden="true"></div>
       <div class="pl-showcase-copy">
-        <h2>Le pilotage réglementaire, sans zone d'ombre.</h2>
+        <h2>Plateforme en ligne<br>de conformité réglementaire.</h2>
       </div>
       <section class="pl-carousel" data-pl-carousel aria-roledescription="carrousel" aria-label="Écrans de l'espace SGP">
-        <div class="pl-carousel-frame">
-          <img data-pl-slide src="${url.resourcesPath}/images/showcase/accueil.webp" width="1600" height="1000" loading="lazy" decoding="async"
-               alt="Accueil de l'espace SGP : actif net total, flux nets de la semaine et depuis le 1er janvier, porteurs de parts, courbe de l'actif net sur 12 semaines.">
-          <img data-pl-slide hidden src="${url.resourcesPath}/images/showcase/imports.webp" width="1600" height="1000" loading="lazy" decoding="async"
-               alt="Écran Imports : nouveau dépôt d'un fichier de tiers (type de fichier, tiers émetteur, zone de dépôt), vérifié ligne par ligne avant publication.">
-          <img data-pl-slide hidden src="${url.resourcesPath}/images/showcase/utilisateurs.webp" width="1600" height="1000" loading="lazy" decoding="async"
-               alt="Écran Utilisateurs : comptes de la société avec leurs rôles, leurs fonds, leur état (actif ou invitation en attente) et les actions Rôles et Désactiver.">
-          <img data-pl-slide hidden src="${url.resourcesPath}/images/showcase/societe-de-gestion.webp" width="1600" height="1000" loading="lazy" decoding="async"
-               alt="Écran Société de gestion : fiche d'identification reprise dans les rapports (dénomination, forme juridique, siège, capital, agrément COSUMAF).">
-        </div>
-        <div class="pl-carousel-nav">
-          <button type="button" class="pl-carousel-arrow" data-pl-prev aria-label="Écran précédent"><@pl.icon "chevron-left"/></button>
-          <div class="pl-carousel-dots" role="group" aria-label="Choisir l'écran">
-            <button type="button" class="pl-carousel-dot" data-pl-dot aria-current="true" aria-label="Accueil (1 sur 4)"><span></span></button>
-            <button type="button" class="pl-carousel-dot" data-pl-dot aria-label="Imports (2 sur 4)"><span></span></button>
-            <button type="button" class="pl-carousel-dot" data-pl-dot aria-label="Utilisateurs (3 sur 4)"><span></span></button>
-            <button type="button" class="pl-carousel-dot" data-pl-dot aria-label="Société de gestion (4 sur 4)"><span></span></button>
+        <div class="pl-carousel-stage">
+          <div class="pl-carousel-layer pl-carousel-layer-1" aria-hidden="true"></div>
+          <div class="pl-carousel-layer pl-carousel-layer-2" aria-hidden="true"></div>
+          <div class="pl-carousel-frame">
+            <div class="pl-carousel-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="pl-carousel-view">
+              <#list plSlides as s>
+                <img data-pl-slide data-titre="${s.titre}" data-legende="${s.legende}" src="${url.resourcesPath}/images/showcase/${s.src}"
+                     width="1600" height="1000" loading="lazy" decoding="async" alt="${s.alt}"<#if s?index gt 0> hidden</#if>>
+              </#list>
+            </div>
           </div>
-          <button type="button" class="pl-carousel-arrow" data-pl-next aria-label="Écran suivant"><@pl.icon "chevron-right"/></button>
+        </div>
+        <div class="pl-carousel-footer">
+          <div class="pl-carousel-caption" aria-live="polite">
+            <p class="pl-carousel-title" data-pl-caption-title>${plSlides[0].titre}</p>
+            <p class="pl-carousel-legend" data-pl-caption-text>${plSlides[0].legende}</p>
+          </div>
+          <div class="pl-carousel-nav">
+            <button type="button" class="pl-carousel-arrow" data-pl-prev aria-label="Écran précédent"><@pl.icon "chevron-left"/></button>
+            <div class="pl-carousel-dots" role="group" aria-label="Choisir l'écran">
+              <#list plSlides as s>
+                <button type="button" class="pl-carousel-dot" data-pl-dot<#if s?index == 0> aria-current="true"</#if> aria-label="${s.titre} (${s?index + 1} sur ${plSlides?size})"><span></span></button>
+              </#list>
+            </div>
+            <button type="button" class="pl-carousel-arrow" data-pl-next aria-label="Écran suivant"><@pl.icon "chevron-right"/></button>
+          </div>
         </div>
       </section>
     </aside>

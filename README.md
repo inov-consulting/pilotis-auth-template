@@ -33,7 +33,7 @@ login/
     ├── css/pilotis.css       # styles of the mock-up, as plain CSS
     ├── js/pilotis.js         # behaviours of the mock-up
     ├── fonts/                # Geist, Saira (extracted from the mock-up)
-    └── images/               # pilotis-logo.svg, showcase/*.webp, favicons
+    └── images/               # pilotis-asset-management.svg (logo), showcase/*.webp, favicons
 ```
 
 ## The login theme, screen by screen
@@ -74,8 +74,14 @@ inside the same layout with a generic styling fallback (`.pl-generic`).
 
 ### Design system
 
-- `template.ftl` — form column, navy `#122d60` brand column with the 4-screen
-  carousel on ≥ 1024 px, navy banner on smaller screens. It keeps Keycloak 26's
+- Palette: the "espace SGP" theme of Pilotis Asset Management (mock-up V2):
+  primary `#1b45c4` (hover `#163aa1`), text `#0f172a` / `#465062`, field
+  borders `#7c8698`, 2 px focus outline. The "Pilotis Capital" variant of the
+  V2 mock-up is intentionally not included.
+- `template.ftl` — Pilotis Asset Management layout (mock-up V2): form column
+  with the Asset Management logo, navy `#122d60` brand column ("Plateforme en
+  ligne de conformité réglementaire.") with the animated 4-screen carousel and
+  captions on ≥ 1024 px, navy banner on smaller screens. It keeps Keycloak 26's
   session scripts (import map, `authChecker.js`).
 - `components/pilotis.ftl` — macros mirroring the mock-up components:
   `heading`, `backLink`, `stateCard`, `note`, `field`, `password`, `otp`,
@@ -118,9 +124,9 @@ stay localized.
 ## The email theme
 
 Transactional emails (`email/html/*.ftl`) use the login theme's palette: navy
-`#122d60` for the brand stripe and footer, `#464dbb` for action buttons,
-`#101622` / `#5e636f` for text, `#dbdee6` borders, and the same success,
-warning and critical colors. The header shows the official logo with "SGP";
+`#122d60` for the brand stripe and footer, `#1b45c4` for action buttons,
+`#0f172a` / `#465062` for text, `#e2e8f0` borders, and the same success,
+warning and critical colors. The header shows the Pilotis Asset Management logo and the email category;
 the product name is "Pilotis SGP" everywhere.
 
 Settings in `email/theme.properties`:

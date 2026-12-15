@@ -22,8 +22,10 @@
     eyeOff: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
     success: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
     error: '<path d="m15 9-6 6"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m9 9 6 6"/>',
-    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    alert: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'
   };
+  var APP_NAME = 'Pilotis Asset Management';
   function svg(inner, cls) {
     return '<svg class="' + (cls || 'pl-i') + '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>';
   }
@@ -71,7 +73,7 @@
     });
     if (!found) return;
     var title = container.querySelector('[data-variant="' + name + '"]').getAttribute('data-title');
-    if (title) document.title = title + ' · Pilotis';
+    if (title) document.title = title + ' · ' + APP_NAME;
   };
 
   /* Écran d'erreur : précise la variante quand l'erreur provient d'un lien d'action. */
@@ -225,7 +227,9 @@
     input.setAttribute('aria-invalid', text ? 'true' : 'false');
     if (!msg) return;
     if (text) {
-      msg.textContent = text;
+      // Erreur de champ de la V2 : icône d'alerte + message
+      msg.innerHTML = svg(ICONS.alert, 'pl-i-sm') + '<span></span>';
+      msg.lastChild.textContent = text;
       msg.className = 'pl-error';
       msg.hidden = false;
     } else {
@@ -337,20 +341,42 @@
       var n = slides.length;
       if (n < 2) return;
       var index = 0;
-      function go(i) {
-        index = (i + n) % n;
-        slides.forEach(function (s, j) { s.hidden = j !== index; });
+      var capTitle = section.querySelector('[data-pl-caption-title]');
+      var capText = section.querySelector('[data-pl-caption-text]');
+      // Changement d'écran de la V2 : l'écran sortant glisse dans un sens, l'entrant arrive de l'autre (450 ms).
+      function go(i, sens) {
+        var next = (i + n) % n;
+        if (next === index) return;
+        sens = sens || (next > index ? 1 : -1);
+        var prev = slides[index];
+        var cur = slides[next];
+        var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        cur.loading = 'eager';
+        cur.hidden = false;
+        prev.setAttribute('aria-hidden', 'true');
+        cur.removeAttribute('aria-hidden');
+        if (!reduce && cur.animate) {
+          var opts = { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' };
+          cur.animate([{ transform: 'translateX(' + (100 * sens) + '%)' }, { transform: 'translateX(0)' }], opts);
+          var out = prev.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-100 * sens) + '%)' }], opts);
+          out.onfinish = function () { if (slides[index] !== prev) { prev.hidden = true; out.cancel(); } };
+        } else {
+          prev.hidden = true;
+        }
+        index = next;
+        if (capTitle) capTitle.textContent = cur.getAttribute('data-titre') || '';
+        if (capText) capText.textContent = cur.getAttribute('data-legende') || '';
         dots.forEach(function (d, j) {
           if (j === index) d.setAttribute('aria-current', 'true');
           else d.removeAttribute('aria-current');
         });
       }
-      each(section, '[data-pl-prev]', function (b) { b.addEventListener('click', function () { go(index - 1); }); });
-      each(section, '[data-pl-next]', function (b) { b.addEventListener('click', function () { go(index + 1); }); });
+      each(section, '[data-pl-prev]', function (b) { b.addEventListener('click', function () { go(index - 1, -1); }); });
+      each(section, '[data-pl-next]', function (b) { b.addEventListener('click', function () { go(index + 1, 1); }); });
       dots.forEach(function (d, j) { d.addEventListener('click', function () { go(j); }); });
       section.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowRight') go(index + 1);
-        if (e.key === 'ArrowLeft') go(index - 1);
+        if (e.key === 'ArrowRight') go(index + 1, 1);
+        if (e.key === 'ArrowLeft') go(index - 1, -1);
       });
       // Une fois la colonne visible (desktop), on précharge les autres écrans pour un changement instantané.
       if (section.offsetParent !== null) {

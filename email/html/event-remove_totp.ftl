@@ -12,17 +12,17 @@
   <tr>
     <td style="padding:32px 32px 28px;font-family:Geist,Arial,Helvetica,sans-serif;">
 
-      <p style="margin:0 0 12px;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:#101622;font-family:Saira,Arial,Helvetica,sans-serif;">Bonjour ${user.firstName!''},</p>
-      <p style="margin:0 0 24px;font-size:14px;color:#5e636f;line-height:1.6;">L'authentification à deux facteurs a été désactivée sur votre compte Pilotis SGP. Votre compte est désormais protégé uniquement par votre mot de passe.</p>
+      <p style="margin:0 0 12px;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:#0f172a;font-family:Saira,Arial,Helvetica,sans-serif;">Bonjour ${user.firstName!''},</p>
+      <p style="margin:0 0 24px;font-size:14px;color:#465062;line-height:1.6;">L'authentification à deux facteurs a été désactivée sur votre compte Pilotis SGP. Votre compte est désormais protégé uniquement par votre mot de passe.</p>
 
       <!-- Info table -->
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef0f6;border-radius:14px;margin:0 0 20px;overflow:hidden;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1f5f9;border-radius:14px;margin:0 0 20px;overflow:hidden;">
         <tr>
-          <td style="padding:12px 16px;border-bottom:1px solid #dbdee6;">
+          <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td style="font-size:13px;color:#5e636f;font-family:Geist,Arial,Helvetica,sans-serif;">Désactivée le</td>
-                <td align="right" style="font-size:13px;font-weight:700;color:#101622;font-family:Geist,Arial,Helvetica,sans-serif;">${event.date!''}</td>
+                <td style="font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">Désactivée le</td>
+                <td align="right" style="font-size:13px;font-weight:700;color:#0f172a;font-family:Geist,Arial,Helvetica,sans-serif;">${event.date!''}</td>
               </tr>
             </table>
           </td>
@@ -31,8 +31,8 @@
           <td style="padding:12px 16px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td style="font-size:13px;color:#5e636f;font-family:Geist,Arial,Helvetica,sans-serif;">Adresse IP</td>
-                <td align="right" style="font-size:13px;font-weight:700;color:#101622;font-family:Geist,Arial,Helvetica,sans-serif;">${event.ipAddress!''}</td>
+                <td style="font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">Adresse IP</td>
+                <td align="right" style="font-size:13px;font-weight:700;color:#0f172a;font-family:Geist,Arial,Helvetica,sans-serif;">${event.ipAddress!''}</td>
               </tr>
             </table>
           </td>
@@ -48,8 +48,8 @@
         </tr>
       </table>
 
-      <p style="margin:0 0 4px;font-size:13px;color:#5e636f;font-family:Geist,Arial,Helvetica,sans-serif;">Cordialement,</p>
-      <p style="margin:0;font-size:13px;font-weight:700;color:#101622;font-family:Geist,Arial,Helvetica,sans-serif;">L'équipe Pilotis SGP</p>
+      <p style="margin:0 0 4px;font-size:13px;color:#465062;font-family:Geist,Arial,Helvetica,sans-serif;">Cordialement,</p>
+      <p style="margin:0;font-size:13px;font-weight:700;color:#0f172a;font-family:Geist,Arial,Helvetica,sans-serif;">L'équipe Pilotis SGP</p>
     </td>
   </tr>
 
