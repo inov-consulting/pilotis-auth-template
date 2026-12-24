@@ -133,7 +133,7 @@
                 </#if>
                 <div><#nested "form"></div>
               </div>
-            <#else>
+            <#else> 
               <#nested "form">
             </#if>
 
