@@ -1,7 +1,7 @@
 {
   "themes": [
     {
-      "name": "pilotis",
+      "name": "pilotis-am",
       "types": ["login", "account", "email"]
     }
   ]

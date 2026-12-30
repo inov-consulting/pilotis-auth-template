@@ -2,19 +2,48 @@ stages:
   - deploy
 
 variables:
-  THEME_PATH: "/home/debian/.qualifications/keycloak/themes/wenze_keycloak_ui"
+  # Nom du thème dans Keycloak = nom du dossier dans /opt/keycloak/themes.
+  # À sélectionner dans le realm : Realm settings → Themes (Login, Email, Account).
+  THEME_NAME: "pilotis-am"
+  # Copie de travail du thème sur le VPS
+  THEME_PATH: "/home/debian/.qualifications/keycloak/themes/pilotis-am"
   KEYCLOAK_CONTAINER_NAME: "keycloak_qualification"
 
 deploy:
   stage: deploy
   script:
-    # Copier l'intégralité du dépôt (ou seulement le dossier contenant le thème) vers le VPS
-    - sudo rsync -avz ./ $THEME_PATH/
-    # Copier le thème dans le container Keycloak avec sudo
-    - sudo docker cp $THEME_PATH/. $KEYCLOAK_CONTAINER_NAME:/opt/keycloak/themes/
+    # 1. Copie du thème sur le VPS. --delete retire les fichiers supprimés du dépôt ;
+    #    seuls les dossiers du thème sont copiés (pas .git, ni le README, ni ce fichier).
+    - sudo mkdir -p "$THEME_PATH"
+    - sudo rsync -a --delete --exclude '.git' --exclude '.gitlab-ci.yml' --exclude 'README.md' ./ "$THEME_PATH/"
+
+    # 2. Remplacement complet du thème dans le conteneur : on supprime l'ancienne
+    #    version pour ne garder aucun fichier obsolète, puis on copie le dossier sous
+    #    /opt/keycloak/themes/pilotis-am (et non à la racine de themes/).
+    - sudo docker exec -u 0 "$KEYCLOAK_CONTAINER_NAME" rm -rf "/opt/keycloak/themes/$THEME_NAME"
+    - sudo docker cp "$THEME_PATH" "$KEYCLOAK_CONTAINER_NAME:/opt/keycloak/themes/$THEME_NAME"
+
+    # 3. Nettoyage des restes de l'ancien pipeline, qui copiait le contenu du dépôt
+    #    directement à la racine de themes/ (ce ne sont pas des thèmes valides).
+    - sudo docker exec -u 0 "$KEYCLOAK_CONTAINER_NAME" rm -rf /opt/keycloak/themes/login /opt/keycloak/themes/email /opt/keycloak/themes/account /opt/keycloak/themes/META-INF /opt/keycloak/themes/.git /opt/keycloak/themes/.gitlab-ci.yml
+
+    # 4. Redémarrage de Keycloak pour vider le cache des thèmes (coupure d'environ
+    #    une minute), puis attente de son redémarrage effectif.
+    - |
+      RESTART_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      sudo docker restart "$KEYCLOAK_CONTAINER_NAME"
+      for i in $(seq 1 60); do
+        if sudo docker logs --since "$RESTART_AT" "$KEYCLOAK_CONTAINER_NAME" 2>&1 | grep -q "started in"; then
+          echo "Keycloak a redémarré avec le thème $THEME_NAME."
+          exit 0
+        fi
+        sleep 5
+      done
+      echo "Keycloak n'a pas redémarré en 5 minutes :"
+      sudo docker logs --tail 80 "$KEYCLOAK_CONTAINER_NAME"
+      exit 1
   only:
     - main  # Déployer uniquement sur la branche principale
   environment: qualifications
   tags:
     - shell_runner
-  

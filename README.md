@@ -157,16 +157,16 @@ Mount this repo into a throwaway Keycloak container.
 ```powershell
 docker run --rm -p 8080:8080 `
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin `
-  -v "${PWD}:/opt/keycloak/themes/pilotis" `
+  -v "${PWD}:/opt/keycloak/themes/pilotis-am" `
   quay.io/keycloak/keycloak:26.6.2 start-dev --spi-theme--cache-themes=false --spi-theme--cache-templates=false
 ```
 
 **Git Bash on Windows:** prefix the command with `MSYS_NO_PATHCONV=1`,
-otherwise the container path `/opt/keycloak/themes/pilotis` is rewritten and
+otherwise the container path `/opt/keycloak/themes/pilotis-am` is rewritten and
 Keycloak silently falls back to its default theme.
 
 Then in the admin console (`http://localhost:8080`): **Realm settings → Themes**,
-set the Login theme to `pilotis`. To see every state:
+set the Login, Email and Account themes to `pilotis-am`. To see every state:
 - **Disabled / locked account**: disable a test user, or enable brute-force
   detection and fail the password a few times.
 - **OTP / security key**: add *Configure OTP* (and *WebAuthn Register*) as
@@ -178,12 +178,30 @@ set the Login theme to `pilotis`. To see every state:
 
 ## Deployment
 
-`.gitlab-ci.yml` deploys on every push to `main`: it `rsync`s the repository
-to `$THEME_PATH` on the qualification VPS, then `docker cp`s it into the
-running Keycloak container's `themes/` directory. `$THEME_PATH` still points
-at a folder named `wenze_keycloak_ui` (a leftover from the theme's previous
-name). It doesn't have to match the theme name, but renaming it during a
-planned maintenance window keeps things tidy.
+The theme is named **`pilotis-am`**: for a folder deployment, Keycloak uses the
+folder name under `/opt/keycloak/themes/` as the theme name
+(`META-INF/keycloak-themes.json` only matters for a JAR deployment).
+
+`.gitlab-ci.yml` deploys on every push to `main`:
+
+1. `rsync --delete` of the theme folders (not `.git` nor the README) to
+   `$THEME_PATH` on the qualification VPS;
+2. the container's `/opt/keycloak/themes/pilotis-am` is deleted, then replaced
+   with that copy, so no stale file survives;
+3. leftovers of the previous pipeline are removed (it copied the repository
+   content straight into `themes/`, creating invalid `login/`, `email/`,
+   `account/`… folders, so the realm kept serving an old manual copy);
+4. `keycloak_qualification` is restarted to flush Keycloak's theme cache
+   (about one minute of downtime), and the job waits until it has started.
+
+**One-time setup after the first deployment**: in the admin console, *Realm
+settings → Themes*, select `pilotis-am` for Login, Email and Account. The old
+`pilotis` folder, if present in the container, is left untouched and can be
+removed once `pilotis-am` is validated.
+
+The copy lives in the container's filesystem: if the container is recreated
+from its image (not just restarted), re-run the pipeline, or mount
+`$THEME_PATH` as a volume on `/opt/keycloak/themes/pilotis-am`.
 
 ## Known limitations / follow-ups
 
